@@ -334,8 +334,8 @@ svg circle[data-cat]{cursor:pointer}
 .jlabel-row{display:flex; align-items:center; justify-content:space-between; margin-bottom:7px}
 .hedit-btn{color:var(--accent); font-size:12px; font-weight:600; padding:3px 10px; border:1px solid var(--hairline); border-radius:999px}
 .hedit-btn:hover{border-color:var(--accent)}
-.habit.editable{cursor:default; padding-right:6px}
-.habit .hx{color:var(--ink-3); width:18px; height:18px; border-radius:50%; display:grid; place-items:center; font-size:12px; margin-left:2px}
+.habit.editable{cursor:default; padding-right:4px}
+.habit .hx{color:var(--ink-3); width:24px; height:24px; border-radius:50%; display:grid; place-items:center; font-size:13px; margin-left:2px}
 .habit .hx:hover{color:var(--bad); background:var(--surface-2)}
 .hadd{display:flex; gap:8px; margin:0 0 14px}
 .hadd input{flex:1; min-width:0; background:var(--ground); border:1px solid var(--hairline); border-radius:8px; padding:9px 11px}
@@ -2201,15 +2201,26 @@ function renderBudgets(){
 
   if (budgetEdit){
     $("#b-edit").textContent = "Cancel";
+    const bfield = c => `<label class="bfield"><span class="dot" style="background:var(${c.v})"></span><span class="nm">${esc(c.name)}</span><input type="number" min="0" step="1" id="bi-${c.id}" value="${budgets[c.id]>0?budgets[c.id]:""}" placeholder="—"></label>`;
+    // only surface categories worth a budget row by default — one you've already budgeted, or actually spent in recently —
+    // so this stays short even as the editable category list grows; everything else sits behind "+N more"
+    const prevKey = monthKey(new Date(now.getFullYear(), now.getMonth()-1, 1));
+    const recentIds = new Set(expenses.filter(e=>e.date.startsWith(key)||e.date.startsWith(prevKey)).map(e=>e.cat));
+    const shown = activeCats().filter(c=>budgets[c.id]>0 || recentIds.has(c.id));
+    const rest = activeCats().filter(c=>!shown.includes(c));
     el.innerHTML = `<div class="bgrid">
       <label class="bfield"><span class="dot" style="background:var(--accent)"></span><span class="nm">Overall (whole month)</span><input type="number" min="0" step="1" id="bi-_all" value="${budgets._all>0?budgets._all:""}" placeholder="—"></label>
-      ${activeCats().map(c=>`<label class="bfield"><span class="dot" style="background:var(${c.v})"></span><span class="nm">${esc(c.name)}</span><input type="number" min="0" step="1" id="bi-${c.id}" value="${budgets[c.id]>0?budgets[c.id]:""}" placeholder="—"></label>`).join("")}
+      ${shown.map(bfield).join("")}
       </div>
+      ${rest.length ? `<button class="hedit-btn" id="b-showmore" type="button" style="margin-top:12px">+ ${rest.length} more categor${rest.length===1?"y":"ies"}</button>
+      <div class="bgrid" id="b-more-grid" hidden style="margin-top:12px">${rest.map(bfield).join("")}</div>` : ""}
       <div class="bactions"><button class="btn" id="b-save">Save budgets</button></div>`;
+    if (rest.length) $("#b-showmore").onclick = ()=>{ $("#b-more-grid").hidden=false; $("#b-showmore").hidden=true; };
     $("#b-save").onclick = ()=>{
       const next = {};
       for (const id of ["_all", ...activeCats().map(c=>c.id)]){
-        const v = parseFloat($("#bi-"+id).value);
+        const inp = $("#bi-"+id);
+        const v = inp ? parseFloat(inp.value) : NaN;
         if (v>0) next[id] = Math.round(v*100)/100;
       }
       budgets = next;
