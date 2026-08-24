@@ -557,6 +557,16 @@ svg circle[data-cat]{cursor:pointer}
   display:flex; align-items:center; gap:14px; font-size:13.5px; font-weight:500; box-shadow:var(--shadow); white-space:nowrap}
 .toast button{color:var(--ground); font-weight:700; text-decoration:underline; text-underline-offset:2px; padding:2px 4px}
 
+/* storage-failure banner: deliberately persistent and top-anchored — data is at risk, so it must not
+   auto-dismiss the way the undo toast does */
+.savefail{position:fixed; z-index:60; left:0; right:0; top:0; padding:calc(12px + env(safe-area-inset-top, 0px)) 14px 12px;
+  background:var(--bad); color:#fff; box-shadow:var(--shadow)}
+.sf-text{font-size:13.5px; line-height:1.5}
+.sf-text strong{font-weight:700}
+.sf-actions{display:flex; gap:8px; margin-top:10px}
+.savefail .btn{background:#fff; color:var(--bad); padding:7px 14px; font-size:13.5px}
+.savefail .btn.ghost{background:transparent; color:#fff; border:1px solid rgba(255,255,255,.55)}
+
 /* ---------- recently deleted bin ---------- */
 .bin-list{overflow-y:auto; min-height:60px; max-height:340px; margin-top:4px}
 .binrow{display:flex; align-items:center; gap:10px; padding:9px 2px; border-top:1px solid var(--hairline); font-size:13.5px}
@@ -885,6 +895,14 @@ svg circle[data-cat]{cursor:pointer}
   <button id="undo-btn">Undo</button>
 </div>
 
+<div class="savefail" id="save-banner" role="alert" hidden>
+  <div class="sf-text"><strong>Couldn't save to this device.</strong> Your latest change is only in memory — it will be lost if you close Daybook. Export a copy now to be safe.</div>
+  <div class="sf-actions">
+    <button class="btn" id="sf-export">Export now</button>
+    <button class="btn ghost" id="sf-dismiss">Dismiss</button>
+  </div>
+</div>
+
 <nav class="tabbar" aria-label="Sections">
   <div class="tabbar-inner">
     <button class="tabbtn" data-tab="spend" aria-current="false">
@@ -982,8 +1000,26 @@ const PROMPTS = [
 ];
 
 const load = (k,f)=>{ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?f:v; }catch(e){ return f; } };
-const save = (k,v)=>{ const s=JSON.stringify(v); localStorage.setItem(k,s);
-  try{ window.webkit?.messageHandlers?.store?.postMessage({k,v:s}); }catch(e){} };
+/* A failed write used to throw out of save(), aborting the caller mid-change: the item stayed in the
+   in-memory array, never reached storage, the re-render never ran, and NOTHING was shown to the user —
+   so the change silently vanished on the next reload. Now the failure is caught and surfaced loudly. */
+let saveFailed = false;
+function save(k, v){
+  const s = JSON.stringify(v);
+  let ok = true;
+  try { localStorage.setItem(k, s); }
+  catch(err){ ok = false; }              // quota exceeded, storage evicted, or private-mode restriction
+  try { window.webkit?.messageHandlers?.store?.postMessage({k, v:s}); } catch(e){}
+  const wasFailed = saveFailed;
+  saveFailed = !ok;
+  // re-assert on every failure (so a dismissed banner comes back), and clear it once a write succeeds again
+  if (!ok || wasFailed) renderSaveBanner();
+  return ok;
+}
+function renderSaveBanner(){
+  const el = document.getElementById("save-banner");
+  if (el) el.hidden = !saveFailed;
+}
 let expenses = load("db_expenses",[]);   // {id, amt, cat, note, date:"YYYY-MM-DD", ts}
 let journal  = load("db_journal",[]);    // {id, date, mood, habits, prompt, text, ts}
 let budgets  = load("db_budgets",{});    // {_all: n, <catId>: n}
@@ -1050,6 +1086,7 @@ const MONTHS_LONG = ["January","February","March","April","May","June","July","A
 const MONTHS_SHORT = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const parseIso = s => { const [y,m,d]=s.split("-").map(Number); return new Date(y,m-1,d); };
 const esc = s => s.replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const debounce = (fn, ms)=>{ let t; return ()=>{ clearTimeout(t); t = setTimeout(fn, ms); }; };
 function timeBucket(dateIso){
   const now = new Date();
   const wkStart = mondayOf(now);
@@ -1218,7 +1255,8 @@ function stopEditExpense(){
 }
 $("#e-cancel").onclick = ()=>{ $("#e-amt").value=""; $("#e-note").value=""; $("#e-date").value=todayIso(); stopEditExpense(); };
 
-$("#e-search").addEventListener("input", e=>{ eQuery = e.target.value.trim(); renderLedger(); });
+// debounced: re-rendering the whole ledger on every keystroke gets slow once there are years of expenses
+$("#e-search").addEventListener("input", debounce(()=>{ eQuery = $("#e-search").value.trim(); renderLedger(); }, 180));
 
 /* --- recurring expenses: templates that spawn one expense per month --- */
 function recurAlreadyMadeFor(templateId, mKey){
@@ -2051,7 +2089,7 @@ $("#pe-wprev").onclick = ()=>{ peeWeekOff++; renderPee(); };
 $("#pe-wnext").onclick = ()=>{ if(peeWeekOff>0){ peeWeekOff--; renderPee(); } };
 
 /* --- entries list --- */
-$("#j-search").addEventListener("input", e=>{ query = e.target.value.trim(); renderList(); });
+$("#j-search").addEventListener("input", debounce(()=>{ query = $("#j-search").value.trim(); renderList(); }, 180));
 
 function highlight(safeText, q){
   if (!q) return safeText;
@@ -2135,7 +2173,13 @@ function renderList(){
   }
 
   if (forceOpen){
-    el.innerHTML = list.map((e,i)=>entryHtml(e,i)).join("");
+    // search/filter renders every match FULLY EXPANDED, so cap it — thousands of expanded entries
+    // is both unusably long to scroll and slow to build
+    const CAP = 40;
+    const shown = list.slice(0, CAP);
+    const more = list.length - shown.length;
+    el.innerHTML = shown.map((e,i)=>entryHtml(e,i)).join("")
+      + (more>0 ? `<div class="empty">Showing the ${CAP} most recent of ${list.length} matches — narrow your search to see the rest.</div>` : "");
   } else {
     const groups = [];
     list.forEach((e,i)=>{
@@ -3031,6 +3075,8 @@ function openDlg(mode){
 }
 function closeDlg(){ dlg.wrap.hidden = true; }
 
+$("#sf-export").onclick = ()=>openDlg("export");
+$("#sf-dismiss").onclick = ()=>{ $("#save-banner").hidden = true; };   // any further failed write re-asserts it
 $("#d-export").onclick = ()=>openDlg("export");
 $("#d-import").onclick = ()=>openDlg("import");
 $("#dlg-close").onclick = closeDlg;
