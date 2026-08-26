@@ -1,3 +1,5 @@
+<!doctype html>
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -442,6 +444,8 @@ svg circle[data-cat]{cursor:pointer}
 .rc-cmp .bar.prev{opacity:.5}
 .ins{margin:10px 0 4px; padding-left:18px; font-size:13.5px}
 .ins li{margin-top:6px}
+.ins li strong{font-weight:600}
+.pt-n{color:var(--ink-3); font-size:12px; white-space:nowrap}
 .ins-none{font-size:13px; color:var(--ink-3); margin:12px 0 4px}
 .facts{display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:16px; padding:12px 0 8px}
 .fact .k{font-size:11.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-3); font-weight:600}
@@ -556,6 +560,20 @@ svg circle[data-cat]{cursor:pointer}
   background:var(--ink); color:var(--ground); border-radius:999px; padding:10px 12px 10px 17px;
   display:flex; align-items:center; gap:14px; font-size:13.5px; font-weight:500; box-shadow:var(--shadow); white-space:nowrap}
 .toast button{color:var(--ground); font-weight:700; text-decoration:underline; text-underline-offset:2px; padding:2px 4px}
+
+/* lock screen — a privacy curtain over the app shell, NOT encryption (see the copy in the markup) */
+.lockscreen{position:fixed; inset:0; z-index:80; background:var(--ground); display:grid; place-items:center; padding:24px}
+.lock-box{width:100%; max-width:300px; text-align:center}
+.lock-box h2{font-size:19px; font-weight:600}
+.lock-sub{font-size:13.5px; color:var(--ink-3); margin-top:6px}
+.lock-box input{width:100%; margin-top:18px; background:var(--surface); border:1px solid var(--hairline); border-radius:10px;
+  padding:13px; font-size:19px; text-align:center; letter-spacing:.3em}
+.lock-box input:focus{outline:2px solid var(--accent); outline-offset:-1px}
+.lock-err{color:var(--bad); font-size:12.5px; margin-top:8px}
+.lock-box .btn{width:100%; margin-top:12px}
+.lock-box .today-link{margin-top:14px}
+.lock-forgot-note{font-size:12.5px; color:var(--ink-3); line-height:1.55; margin-top:10px; text-align:left}
+.lock-forgot-note .btn{margin-top:12px}
 
 /* storage-failure banner: deliberately persistent and top-anchored — data is at risk, so it must not
    auto-dismiss the way the undo toast does */
@@ -826,6 +844,11 @@ svg circle[data-cat]{cursor:pointer}
       <div class="chartbody" id="r-pixels"></div>
     </section>
 
+    <section class="card" id="patterns-card" hidden>
+      <div class="card-h"><h3>Patterns</h3><span class="hint">all time</span></div>
+      <div class="chartbody" id="r-patterns"></div>
+    </section>
+
     <section class="card">
       <div class="card-h"><h3>Records</h3><span class="hint">all time</span></div>
       <div class="chartbody" id="r-records"></div>
@@ -857,6 +880,7 @@ svg circle[data-cat]{cursor:pointer}
         <div class="sumtext" id="rp-text" hidden></div>
         <div class="sumactions">
           <label class="emailrow">Send to <input type="email" class="mailinput" id="rp-mail" placeholder="you@email.com" autocomplete="email"></label>
+          <button class="btn ghost" id="rp-csv">Download CSV</button>
           <button class="btn ghost" id="rp-copy">Copy</button>
           <button class="btn" id="rp-email">Email me this</button>
         </div>
@@ -871,6 +895,8 @@ svg circle[data-cat]{cursor:pointer}
       <button id="d-import">Import data</button>
       <span aria-hidden="true">·</span>
       <button id="d-bin">Recently deleted</button>
+      <span aria-hidden="true">·</span>
+      <button id="d-pin">Lock</button>
     </div>
     <div class="backupline" id="backup-line"></div>
   </footer>
@@ -893,6 +919,22 @@ svg circle[data-cat]{cursor:pointer}
 <div class="toast" id="undo-toast" hidden>
   <span id="undo-label"></span>
   <button id="undo-btn">Undo</button>
+</div>
+
+<div class="lockscreen" id="lockscreen" hidden>
+  <div class="lock-box">
+    <h2>Daybook is locked</h2>
+    <p class="lock-sub">Enter your PIN to continue.</p>
+    <input id="lock-pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="••••" aria-label="PIN">
+    <div class="lock-err" id="lock-err" hidden>That PIN doesn't match. Try again.</div>
+    <button class="btn" id="lock-go">Unlock</button>
+    <button class="today-link" id="lock-forgot" type="button">Forgot your PIN?</button>
+    <div class="lock-forgot-note" id="lock-forgot-note" hidden>
+      This lock only hides Daybook from someone casually picking up your phone — it does not encrypt
+      anything, so it can be removed without your PIN. Your entries are kept either way.
+      <button class="btn ghost" id="lock-remove" type="button">Remove the lock</button>
+    </div>
+  </div>
 </div>
 
 <div class="savefail" id="save-banner" role="alert" hidden>
@@ -2300,6 +2342,50 @@ function renderBudgets(){
   el.innerHTML = rows.join("") + proj;
 }
 
+/* --- patterns: correlations across mood / habits / spending, computed over all-time data.
+   Deliberately scoped to behaviour (mood, habits, money) and NOT to health data — gout/poop/pee are
+   recorded and presented for the user's doctor to interpret, never correlated into implied causes here. */
+function renderPatterns(){
+  const el = $("#r-patterns"), card = $("#patterns-card");
+  if (!el || !card) return;
+  const dayMood = {}, dayMoodTs = {};
+  journal.forEach(e=>{ if (e.mood && (!dayMoodTs[e.date] || e.ts>dayMoodTs[e.date])){ dayMood[e.date]=e.mood; dayMoodTs[e.date]=e.ts; } });
+  const moodDays = Object.keys(dayMood);
+  const lines = [];
+
+  if (moodDays.length >= 10){
+    const dayH = dayHabitSets();
+    const effects = [];
+    for (const h of activeHabits()){
+      const withH = [], without = [];
+      for (const d of moodDays) (dayH[d]?.has(h.id) ? withH : without).push(dayMood[d]);
+      if (withH.length>=3 && without.length>=3) effects.push({h, diff: avg(withH)-avg(without), n: withH.length});
+    }
+    effects.sort((a,b)=>Math.abs(b.diff)-Math.abs(a.diff));
+    for (const x of effects.slice(0,2)){
+      if (Math.abs(x.diff) < 0.3) continue;   // below this it's noise, not a pattern
+      const dir = x.diff>0 ? "higher" : "lower";
+      lines.push(`Your mood averages <strong>${Math.abs(x.diff).toFixed(1)} ${dir}</strong> on days you ${esc(x.h.name.toLowerCase())} <span class="pt-n">· ${x.n} day${x.n===1?"":"s"}</span>`);
+    }
+    const daySpend = {};
+    expenses.forEach(e=>daySpend[e.date] = (daySpend[e.date]||0) + e.amt);
+    const rough = moodDays.filter(d=>dayMood[d]<=2), good = moodDays.filter(d=>dayMood[d]>=4);
+    if (rough.length>=3 && good.length>=3){
+      const diff = avg(rough.map(d=>daySpend[d]||0)) - avg(good.map(d=>daySpend[d]||0));
+      if (Math.abs(diff) >= 5){
+        lines.push(diff>0
+          ? `You spend about <strong>${fmt(diff)} more</strong> on rough days than on good ones <span class="pt-n">· ${rough.length} vs ${good.length} days</span>`
+          : `You spend about <strong>${fmt(-diff)} less</strong> on rough days than on good ones <span class="pt-n">· ${rough.length} vs ${good.length} days</span>`);
+      }
+    }
+  }
+
+  card.hidden = !lines.length;   // no card at all until there's a real pattern to show
+  if (!lines.length) return;
+  el.innerHTML = `<ul class="ins">${lines.map(s=>`<li>${s}</li>`).join("")}</ul>
+    <div class="ins-none">Observations from your own log, not advice.</div>`;
+}
+
 /* --- records: personal bests, computed over all-time data --- */
 function longestRun(dateSet){
   let best=0, run=0, prev=null;
@@ -2929,11 +3015,55 @@ $("#rp-to").onchange   = ()=>{ const v=$("#rp-to").value;   if(v){ repTo=v;   if
 $("#rp-prev").onclick = ()=>{ repOffset++; renderReport(); };
 $("#rp-next").onclick = ()=>{ if(repOffset>0){ repOffset--; renderReport(); } };
 $("#rp-current").onclick = ()=>{ repOffset=0; renderReport(); };
+/* --- CSV for the selected report period: one row per logged thing, so it opens cleanly in
+   Numbers/Excel and can be handed to a doctor. The JSON export stays what it is — a restore file. --- */
+function csvCell(v){
+  const s = String(v ?? "");
+  return /[",\n]/.test(s) ? `"${s.replace(/"/g,'""')}"` : s;   // RFC-4180 quoting
+}
+function buildPeriodCsv(){
+  const {cur:r} = repRanges();
+  const rows = [["date","type","detail","amount","note"]];
+  expenses.filter(e=>r.match(e.date)).forEach(e=>
+    rows.push([e.date, "Expense", catById(e.cat).name, e.amt.toFixed(2), e.note||""]));
+  const entries = journal.filter(e=>r.match(e.date));
+  entries.forEach(e=>{
+    if (e.mood){ const m = moodByN(e.mood); rows.push([e.date, "Mood", m?m.label:"", e.mood, ""]); }
+    if (e.goutSeverity){ const g = goutById(e.goutSeverity); rows.push([e.date, "Gout", g?g.label:e.goutSeverity, "", ""]); }
+    (e.habits||[]).forEach(h=>{ const hb = habitById(h); if (hb) rows.push([e.date, "Habit", hb.name, "", ""]); });
+    (e.gratitude||[]).filter(Boolean).forEach(g=>rows.push([e.date, "Grateful for", "", "", g]));
+    if (e.win) rows.push([e.date, "Win", "", "", e.win]);
+    if (e.challenge) rows.push([e.date, "Hard part", "", "", e.challenge]);
+    if (e.text) rows.push([e.date, "Journal", "", "", e.text]);
+  });
+  poops.filter(p=>r.match(p.date)).forEach(p=>
+    rows.push([p.date, "Poop", poopById(p.type)?.label || p.type, "", new Date(p.ts).toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})]));
+  pees.filter(p=>r.match(p.date)).forEach(p=>
+    rows.push([p.date, "Pee", peeById(p.type)?.label || p.type, "", new Date(p.ts).toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})]));
+  todos.filter(t=>r.match(t.date)).forEach(t=>
+    rows.push([t.date, "To-do", t.done?"Done":"Open", "", t.text]));
+  const body = rows.slice(1).sort((a,b)=> a[0].localeCompare(b[0]) || String(a[1]).localeCompare(String(b[1])));
+  return [rows[0], ...body].map(cols=>cols.map(csvCell).join(",")).join("\r\n");
+}
+$("#rp-csv").onclick = ()=>{
+  const btn = $("#rp-csv"), old = btn.textContent;
+  try{
+    const label = periodRange(repPeriod, repOffset).shortLabel.replace(/[^\w]+/g,"-").replace(/^-|-$/g,"");
+    const blob = new Blob(["﻿" + buildPeriodCsv()], {type:"text/csv;charset=utf-8"});   // BOM so Excel reads UTF-8
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `daybook-${label}.csv`;
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 5000);
+    btn.textContent = "Downloaded ✓";
+  }catch(e){ btn.textContent = "Couldn't export"; }
+  setTimeout(()=>btn.textContent = old, 1800);
+};
 $("#rp-copy").onclick = ()=>copyText($("#rp-text").textContent, $("#rp-copy"));
 $("#rp-email").onclick = ()=>emailText(`Daybook report — ${periodRange(repPeriod, repOffset).shortLabel}`, $("#rp-text").textContent);
 
 function renderReview(){
-  renderBudgets(); renderHeatmap(); renderPixels(); renderRecords(); renderReport();
+  renderBudgets(); renderHeatmap(); renderPixels(); renderPatterns(); renderRecords(); renderReport();
 }
 $("#b-edit").onclick = ()=>{ budgetEdit = !budgetEdit; renderBudgets(); };
 
@@ -3210,7 +3340,70 @@ dlg.primary.onclick = async ()=>{
   setStatus(`Imported: ${e.added} expense${e.added===1?"":"s"}, ${j.added} journal entr${j.added===1?"y":"ies"}, ${pAdded} poop log${pAdded===1?"":"s"}, ${peAdded} pee log${peAdded===1?"":"s"}, ${tAdded} to-do${tAdded===1?"":"s"} added${added===0?" (everything was already here)":""}.`, true);
 };
 
+/* =====================================================
+   PIN LOCK — a privacy curtain, not security. The PIN is stored as a SHA-256 hash so it isn't sitting
+   in localStorage in plain text, but the ENTRIES themselves are unencrypted and readable by anyone with
+   devtools, and the lock can be removed without the PIN (deliberately — see below). It defends against
+   someone picking up an unlocked phone, and nothing stronger. The UI says exactly this.
+===================================================== */
+async function hashPin(pin){
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("daybook:" + pin));
+  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+const pinHash = ()=>load("db_pinhash","");
+function lockApp(){
+  $("#lockscreen").hidden = false;
+  $("#lock-pin").value = "";
+  $("#lock-err").hidden = true;
+  $("#lock-forgot-note").hidden = true;
+  setTimeout(()=>$("#lock-pin").focus(), 50);
+}
+function unlockApp(){ $("#lockscreen").hidden = true; }
+async function tryUnlock(){
+  const v = $("#lock-pin").value.trim();
+  if (!v) return;
+  if (await hashPin(v) === pinHash()) unlockApp();
+  else { $("#lock-err").hidden = false; $("#lock-pin").value = ""; $("#lock-pin").focus(); }
+}
+$("#lock-go").onclick = tryUnlock;
+$("#lock-pin").addEventListener("keydown", e=>{ if (e.key==="Enter") tryUnlock(); });
+$("#lock-forgot").onclick = ()=>{ $("#lock-forgot-note").hidden = !$("#lock-forgot-note").hidden; };
+// Removing the lock keeps every entry. A PIN you can't clear would mean losing years of data to a
+// forgotten 4 digits — unacceptable for the only copy of this record, and pointless given the data
+// is readable anyway. Honesty about the threat model beats a lock that can trap the user out.
+$("#lock-remove").onclick = ()=>{
+  localStorage.removeItem("db_pinhash");
+  unlockApp();
+  renderPinLink();
+};
+function renderPinLink(){ $("#d-pin").textContent = pinHash() ? "Change PIN" : "Lock"; }
+$("#d-pin").onclick = async ()=>{
+  if (pinHash()){
+    const cur = prompt("Enter your current PIN:");
+    if (cur === null) return;
+    if (await hashPin(cur.trim()) !== pinHash()){ alert("That PIN doesn't match."); return; }
+    const next = prompt("New PIN (leave empty to remove the lock):");
+    if (next === null) return;
+    if (!next.trim()){ localStorage.removeItem("db_pinhash"); alert("Lock removed. Your entries are untouched."); }
+    else { save("db_pinhash", await hashPin(next.trim())); alert("PIN updated."); }
+  } else {
+    const p = prompt("Choose a PIN for Daybook.\n\nThis hides the app from someone casually picking up your phone. It does not encrypt your entries, and it can be removed without the PIN — so you can never be locked out of your own data.");
+    if (p === null || !p.trim()) return;
+    save("db_pinhash", await hashPin(p.trim()));
+    alert("Lock set. You'll be asked for this PIN when you open Daybook.");
+  }
+  renderPinLink();
+};
+
+/* Offline support. Registered after load so it never delays first paint, and failure is non-fatal —
+   without it the app simply behaves as it always did (online-only). */
+if ("serviceWorker" in navigator){
+  window.addEventListener("load", ()=>{ navigator.serviceWorker.register("sw.js").catch(()=>{}); });
+}
+
 /* ---------- boot ---------- */
+if (pinHash()) lockApp();
+renderPinLink();
 purgeTrash();
 ensureRecurring();
 renderBinLink();
