@@ -647,6 +647,14 @@ svg circle[data-cat]{cursor:pointer}
 .itrow .x:hover{color:var(--bad); background:var(--surface-2)}
 .jgoalbox{margin:2px 0 14px}
 .mhline{font-size:13px; color:var(--ink-2); margin:-2px 0 8px; line-height:1.45}
+.gguide{margin:12px 18px; background:var(--surface-2); border-radius:8px; padding:10px 12px; font-size:13.5px; line-height:1.5; color:var(--ink-2)}
+.gguide summary{cursor:pointer; font-weight:600; color:var(--ink); min-height:28px; display:flex; align-items:center; justify-content:space-between; list-style:none}
+.gguide summary::-webkit-details-marker{display:none}
+.gguide summary::after{content:"▾"; color:var(--ink-3); transition:transform .15s}
+.gguide[open] summary::after{transform:rotate(180deg)}
+.gguide ol{margin:6px 0 6px 18px; padding:0; display:flex; flex-direction:column; gap:6px}
+.gguide p{margin:6px 0 0}
+.gguide b{color:var(--ink)}
 .mhwarn{font-size:12.5px; color:var(--bad); margin:6px 0 0}
 .wkdots{display:flex; gap:4px; margin:8px 0 10px; max-width:320px}
 .wd{flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; font-size:10.5px; color:var(--ink-3)}
@@ -880,6 +888,18 @@ input[type=checkbox], input[type=radio]{accent-color:var(--accent)}
     <section class="card">
       <div class="card-h"><h3 id="g-title">Your goals</h3><span class="hint" id="g-count"></span></div>
       <p class="gintro" id="g-intro">Write 3 to 5 goals for the year. For each one, say how hard it is, why it matters, and how it'll feel when you get there.</p>
+      <details class="gguide" id="g-guide">
+        <summary>How to set goals that work</summary>
+        <p>A habit alone won't get you there. Each layer has a job:</p>
+        <ol>
+          <li><b>Year: 3 to 5 goals.</b> Mix them: an easy win, a hard one, and one that feels impossible. Write why each matters.</li>
+          <li><b>Month: one habit for one goal.</b> Pick the action that moves that goal most, small enough to do daily (e.g. 1 pull-up a day). Give it a bad-day version.</li>
+          <li><b>Quarter: if–then plans.</b> Plan for what usually derails you, like OT or your kid falling sick. Add one-off steps here too, like booking IPPT or opening an investment account.</li>
+          <li><b>Week: 15-minute Sunday review.</b> What did I commit to, what did I miss twice, what needs to change.</li>
+          <li><b>Month end: keep, adjust or replace</b> the habit, or move on to another goal.</li>
+        </ol>
+        <p>Daily habit + weekly review = progress. Never miss twice.</p>
+      </details>
       <div class="glist" id="g-list"></div>
       <div class="gform" id="g-form" hidden>
         <div class="field"><label for="g-name">Goal</label><input id="g-name" type="text" maxlength="80" placeholder="e.g. Support my kid through Primary 1"></div>
