@@ -1076,6 +1076,8 @@ svg circle[data-cat]{cursor:pointer}
       <div class="chartbody" id="gp-body"></div>
     </section>
 
+    <button class="moretoggle" id="r-more" type="button"><span class="chev">›</span> <span id="r-more-label">More insights</span></button>
+    <div class="stack" id="r-more-body" hidden>
     <section class="card">
       <div class="card-h">
         <h3>Your days</h3>
@@ -1088,8 +1090,6 @@ svg circle[data-cat]{cursor:pointer}
       <div class="chartbody" id="yd-body"></div>
     </section>
 
-    <button class="moretoggle" id="r-more" type="button"><span class="chev">›</span> <span id="r-more-label">More insights</span></button>
-    <div class="stack" id="r-more-body" hidden>
 
     <section class="card">
       <div class="card-h">
@@ -3200,7 +3200,7 @@ let rMore = load("db_rmore", false);
 function renderMoreToggle(){
   $("#r-more").classList.toggle("open", rMore);
   $("#r-more-body").hidden = !rMore;
-  $("#r-more-label").textContent = rMore ? "Fewer insights" : "More insights: year, mood calendar, records, report";
+  $("#r-more-label").textContent = rMore ? "Fewer insights" : "More insights: your days, year, mood calendar, records, report";
 }
 $("#r-more").onclick = ()=>{ rMore = !rMore; save("db_rmore", rMore); renderMoreToggle(); };
 renderMoreToggle();
