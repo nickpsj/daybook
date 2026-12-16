@@ -768,6 +768,11 @@ input[type=checkbox], input[type=radio]{accent-color:var(--accent)}
   .btn{min-height:42px}
 }
 @media (prefers-reduced-motion:reduce){ .minitoast{transition:none} }
+#df-chips .chip{-webkit-touch-callout:none; -webkit-user-select:none; user-select:none}
+#df-chips .chip.sugg{border-color:var(--accent); color:var(--ink)}
+#df-preview{margin:-2px 0 8px; line-height:1.5}
+#df-preview b{color:var(--ink-2)}
+#df-mic.on{background:var(--bad); color:#fff; border-color:var(--bad)}
 </style>
 
 <div class="app">
@@ -934,7 +939,8 @@ input[type=checkbox], input[type=radio]{accent-color:var(--accent)}
       <div class="qh"><h3>Day flow</h3><span class="hint" id="df-saved"></span></div>
       <div class="flow" id="df-flow"></div>
       <div class="fchips" id="df-chips"></div>
-      <div class="fadd"><input id="df-input" type="text" maxlength="40" placeholder="Add a step…" autocomplete="off" list="df-list"><button class="btn ghost" id="df-add" type="button">Add</button></div>
+      <div class="fadd"><input id="df-input" type="text" maxlength="240" placeholder="A step, or your day: woke 10, Popo house, tcm" autocomplete="off" list="df-list"><button class="btn ghost" id="df-mic" type="button" aria-label="Speak your day" hidden>🎤</button><button class="btn ghost" id="df-add" type="button">Add</button></div>
+      <div class="count" id="df-preview" hidden></div>
       <datalist id="df-list"></datalist>
       <div class="ftools"><button class="shuffle" id="df-copy" type="button">Copy a past day</button><label class="count"><input type="checkbox" id="df-times" checked> Add the time</label></div>
       <div class="fpast" id="df-past" hidden></div>
@@ -3341,7 +3347,7 @@ function addStep(t){
   t = cleanStep(t); if (!t) return;
   const e = flowEntry(true);
   e.flow = e.flow || [];
-  e.flow.push($("#df-times").checked ? {t, at:nowHM()} : {t});
+  insertStep(e.flow, $("#df-times").checked ? {t, at:nowHM()} : {t});
   save("db_journal", journal);
   $("#df-saved").textContent = "";
   renderFlow(); renderList(); renderHeader(); toast(`Added: ${t}`);
@@ -3365,14 +3371,20 @@ function renderFlow(){
   const cut = new Date(); cut.setDate(cut.getDate() - FLOW_CHIP_DAYS);
   const recent = learned.filter(x=>x.lastDate >= isoDate(cut));
   const starter = ["Wake","Breakfast","Work","Lunch","School run","Exercise","Dinner","Family time","Sleep"];
-  const chips = learned.length ? recent.slice(0,FLOW_CHIP_MAX).map(x=>x.t) : starter;   // most used first
-  $("#df-chips").innerHTML = chips.map(t=>`<button class="chip" type="button" data-fs="${esc(t)}">+ ${esc(t)}</button>`).join("");
-  $("#df-chips").querySelectorAll("[data-fs]").forEach(b=>b.onclick=()=>addStep(b.dataset.fs));
+  const ranked = learned.length ? rankSteps(recent, flow) : starter.map(t=>({t, sugg:false}));
+  const chips = ranked.slice(0, FLOW_CHIP_MAX);   // best fit for now first
+  $("#df-chips").innerHTML = chips.map(x=>`<button class="chip${x.sugg?" sugg":""}" type="button" data-fs="${esc(x.t)}">+ ${esc(x.t)}</button>`).join("");
+  $("#df-chips").querySelectorAll("[data-fs]").forEach(bindChip);
   const dropped = learned.length - recent.length;
-  $("#df-hint").textContent = dropped > 0 ? `Steps unused for ${FLOW_CHIP_DAYS} days are hidden. Type one to bring it back.` : "";
+  $("#df-hint").textContent = (learned.length ? "Best fit for now first. Hold a step to edit it before adding." : "") + (dropped > 0 ? ` Steps unused for ${FLOW_CHIP_DAYS} days are hidden; type one to bring it back.` : "");
   $("#df-list").innerHTML = learned.map(x=>`<option value="${esc(x.t)}">`).join("");
 }
-$("#df-add").onclick = ()=>{ addStep($("#df-input").value); $("#df-input").value = ""; };
+$("#df-add").onclick = ()=>{
+  const v = $("#df-input").value;
+  const steps = parseDay(v);
+  if (steps.length > 1) addSteps(steps); else addStep(v);
+  $("#df-input").value = ""; renderDayPreview();
+};
 $("#df-input").addEventListener("keydown", ev=>{ if (ev.key==="Enter"){ $("#df-add").click(); } });
 $("#df-copy").onclick = ()=>{
   const el = $("#df-past");
@@ -3457,6 +3469,112 @@ document.querySelectorAll("[data-fold]").forEach(card=>{
   apply();
 });
 setInterval(()=>{ if (!document.hidden) renderHeader(); }, 60000);
+
+/* =====================================================
+   DAY FLOW, FASTER — say/type the whole day, chips ranked for "now", hold to edit, add from a link
+===================================================== */
+// "woke 10, Popo house, tcm then sleep" -> [{t:"woke", at:"10:00"}, {t:"Popo house"}, {t:"tcm"}, {t:"sleep"}]
+function parseDay(text){
+  const parts = String(text||"").split(/\s*(?:,|>|;|→|\n|\band then\b|\bthen\b)\s*/i).map(cleanStep).filter(Boolean);
+  let prevH = null;
+  return parts.map(part=>{
+    let st = splitTime(part);
+    if (!st.at){
+      const m = part.match(/(?:^|\s)(?:at\s+)?(\d{1,2})(?:[:.](\d{2}))?(?=\s|$)/i);
+      if (m && +m[1] <= 23){
+        let h = +m[1];
+        if (prevH != null && h < prevH && h + 12 <= 23) h += 12;   // "lunch 1" after "wake 10" means 1 pm
+        const rest = cleanStep(part.replace(m[0], " "));
+        if (rest) st = {t:rest, at:`${pad(h)}:${m[2]||"00"}`};
+      }
+    }
+    if (st.at) prevH = +st.at.slice(0,2);
+    return st;
+  });
+}
+// keep the day in time order: a timed step goes before the first step with a later time
+function insertStep(flow, step){
+  if (step.at){
+    const i = flow.findIndex(s=>s.at && s.at > step.at);
+    if (i >= 0){ flow.splice(i, 0, step); return; }
+  }
+  flow.push(step);
+}
+function addSteps(list){
+  const e = flowEntry(true);
+  e.flow = e.flow || [];
+  list.forEach(s=>insertStep(e.flow, s.at ? {t:s.t, at:s.at} : {t:s.t}));
+  save("db_journal", journal);
+  renderFlow(); renderList(); renderHeader(); toast(`Added ${list.length} steps`);
+}
+function renderDayPreview(){
+  const v = $("#df-input").value, el = $("#df-preview");
+  const steps = parseDay(v);
+  el.hidden = steps.length < 2;
+  if (steps.length > 1) el.innerHTML = `<b>Will add:</b> ${steps.map(s=>`${s.at?s.at+" ":""}${esc(s.t)}`).join(" › ")}`;
+}
+$("#df-input").addEventListener("input", renderDayPreview);
+
+/* --- rank chips for this moment: same kind of day, near this time, and what usually comes next --- */
+function rankSteps(recent, todayFlow){
+  const now = new Date(), weekend = now.getDay()===0 || now.getDay()===6, nowH = now.getHours() + now.getMinutes()/60;
+  const lastKey = todayFlow.length ? stepKey(todayFlow[todayFlow.length-1].t) : "__start";
+  const doneToday = new Set(todayFlow.map(s=>stepKey(s.t)));
+  const stat = new Map();   // key -> {same, hours:[], after:{prevKey:n}}
+  journal.forEach(e=>{
+    const st = stepsOf(e); if (!st.length) return;
+    const d = parseIso(e.date), wkend = d.getDay()===0 || d.getDay()===6;
+    st.forEach((s,i)=>{
+      const k = stepKey(s.t), o = stat.get(k) || {same:0, hours:[], after:{}};
+      if (wkend===weekend) o.same++;
+      if (s.at){ const [h,m] = s.at.split(":").map(Number); o.hours.push(h + m/60); }
+      const pk = i ? stepKey(st[i-1].t) : "__start";
+      o.after[pk] = (o.after[pk]||0) + 1;
+      stat.set(k, o);
+    });
+  });
+  const scored = recent.map(x=>{
+    const k = stepKey(x.t), o = stat.get(k) || {same:0, hours:[], after:{}};
+    const avgH = o.hours.length ? o.hours.reduce((a,b)=>a+b,0)/o.hours.length : null;
+    const near = avgH!=null && Math.abs(avgH - nowH) <= 2;
+    const next = o.after[lastKey] || 0;
+    const score = x.n + o.same*2 + next*4 + (near?3:0) - (doneToday.has(k)?3:0);
+    return {t:x.t, score, next, near};
+  }).sort((a,b)=>b.score-a.score);
+  scored.forEach((x,i)=>{ x.sugg = i < 3 && (x.next > 0 || x.near); });
+  return scored;
+}
+
+/* --- tap adds; hold (~0.5 s) opens the step in the box to tweak first --- */
+function bindChip(b){
+  let timer = null, held = false;
+  const start = ()=>{ held = false; timer = setTimeout(()=>{ held = true; const i = $("#df-input"); i.value = b.dataset.fs + " "; i.focus(); i.setSelectionRange(i.value.length, i.value.length); renderDayPreview(); }, 480); };
+  const stop = ()=>{ clearTimeout(timer); };
+  b.addEventListener("pointerdown", start);
+  ["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev, stop));
+  b.addEventListener("contextmenu", ev=>ev.preventDefault());
+  b.onclick = ()=>{ if (held){ held = false; return; } addStep(b.dataset.fs); };
+}
+
+/* --- speak your day (where the browser supports it; otherwise the keyboard mic works in the box) --- */
+{
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const mic = $("#df-mic");
+  if (SR && mic){
+    mic.hidden = false;
+    let rec = null;
+    mic.onclick = ()=>{
+      if (rec){ rec.stop(); return; }
+      rec = new SR(); rec.lang = "en-SG"; rec.interimResults = true; rec.continuous = false;
+      const base = $("#df-input").value.trim();
+      rec.onresult = ev=>{ const t = [...ev.results].map(r=>r[0].transcript).join(" "); $("#df-input").value = (base ? base + ", " : "") + t; renderDayPreview(); };
+      rec.onend = ()=>{ rec = null; mic.classList.remove("on"); };
+      rec.onerror = ()=>{ rec = null; mic.classList.remove("on"); toast("Couldn't hear that. Try the keyboard mic."); };
+      mic.classList.add("on"); rec.start();
+    };
+  }
+}
+
 
 /* =====================================================
    REVIEW
