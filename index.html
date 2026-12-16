@@ -3575,22 +3575,6 @@ function bindChip(b){
   }
 }
 
-/* --- add from a link: …/daybook/?step=Popo%20house  or  ?day=woke 10, Popo house, tcm  (for Siri / Back Tap Shortcuts) --- */
-function handleStepLink(){
-  const q = new URLSearchParams(location.search);
-  const one = q.get("step"), many = q.get("day");
-  if (!one && !many) return;
-  history.replaceState(null, "", location.pathname + location.hash);
-  const steps = many ? parseDay(many) : [];
-  if (one){
-    const st = cleanStep(one);
-    if (st) steps.push({t:st, at:nowHM()});
-  }
-  if (!steps.length) return;
-  setTab("journal");
-  addSteps(steps);
-  toast(steps.length===1 ? `Added: ${steps[0].t}` : `Added ${steps.length} steps`);
-}
 
 /* =====================================================
    REVIEW
@@ -4765,5 +4749,4 @@ renderSpend();
 renderJournal();
 renderGoals();
 setTab(load("db_tab","journal"));
-handleStepLink();
 </script>
