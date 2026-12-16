@@ -809,8 +809,8 @@ svg circle[data-cat]{cursor:pointer}
     </section>
 
     <section class="card">
-      <div class="card-h"><h3>Reminders</h3><span class="hint">on your iPad</span></div>
-      <p class="gintro">Daybook reminds you when you open it. To get real notifications even when it's closed, add these reminders to your Calendar. Your iPad will ask you to "Add All".</p>
+      <div class="card-h"><h3>Reminders</h3><span class="hint">on your phone</span></div>
+      <p class="gintro">Daybook reminds you when you open it. To get real notifications even when it's closed, add these reminders to your Calendar. Your phone will ask you to "Add All".</p>
       <div class="chartbody">
         <div class="remrow"><label for="rm-habit">Daily habit<small>Do today's habit, or the bad-day version</small></label><input type="time" id="rm-habit"></div>
         <div class="remrow"><label for="rm-review">Sunday review<small>Every Sunday</small></label><input type="time" id="rm-review"></div>
@@ -2794,7 +2794,7 @@ $("#rv-next").onclick = ()=>{ rvWeek.setDate(rvWeek.getDate()+7); renderSundayRe
 
 /* =====================================================
    REMINDERS — in-app nudges when Daybook opens, plus a calendar file (.ics) for real notifications.
-   A static web app can't schedule notifications on iPad by itself (that needs a push server),
+   A static web app can't schedule notifications on a phone by itself (that needs a push server),
    so the Calendar does the notifying.
 ===================================================== */
 let remTimes = load("db_remtimes", {habit:"21:00", review:"20:00", month:"21:00"});
