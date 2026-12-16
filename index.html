@@ -1186,6 +1186,7 @@ svg circle[data-cat]{cursor:pointer}
 "use strict";
 /* ---------- data ---------- */
 const CAT_COLORS = ["--cat-1","--cat-2","--cat-3","--cat-4","--cat-5","--cat-6","--cat-7","--cat-8"];
+const SPEND_OFF = true;   // Spending tab retired: keep expense data (export/import) but show it nowhere
 const MAX_CATS = 12;   // higher than HABIT_COLORS.length(8): unlike habits, all 8 default categories start active with no headroom, so the cap must sit above the starting count or nothing could ever be added
 
 const MOODS = [
@@ -3110,7 +3111,7 @@ function renderPatterns(){
       lines.push(`Your mood averages <strong>${Math.abs(x.diff).toFixed(1)} ${dir}</strong> on days you ${esc(x.h.name.toLowerCase())} <span class="pt-n">· ${x.n} day${x.n===1?"":"s"}</span>`);
     }
     const daySpend = {};
-    expenses.forEach(e=>daySpend[e.date] = (daySpend[e.date]||0) + e.amt);
+    if (!SPEND_OFF) expenses.forEach(e=>daySpend[e.date] = (daySpend[e.date]||0) + e.amt);
     const rough = moodDays.filter(d=>dayMood[d]<=2), good = moodDays.filter(d=>dayMood[d]>=4);
     if (rough.length>=3 && good.length>=3){
       const diff = avg(rough.map(d=>daySpend[d]||0)) - avg(good.map(d=>daySpend[d]||0));
@@ -3176,7 +3177,7 @@ function renderRecords(){
   const weekSpend = {};
   expenses.forEach(e=>{ const wk = isoDate(mondayOf(parseIso(e.date))); weekSpend[wk] = (weekSpend[wk]||0) + e.amt; });
   const completeSpendWeeks = Object.entries(weekSpend).filter(([wk])=>wk!==curWeekIso);
-  if (completeSpendWeeks.length>=3){
+  if (!SPEND_OFF && completeSpendWeeks.length>=3){
     const lowest = [...completeSpendWeeks].sort((a,b)=>a[1]-b[1])[0];
     facts.push(recordFact("Lowest-spend week", fmt(lowest[1]), weekRangeLabel(lowest[0])));
   }
@@ -3195,7 +3196,7 @@ function renderRecords(){
     facts.push(recordFact("Best mood week", `${best[1].toFixed(1)}/5`, weekRangeLabel(best[0])));
   }
 
-  if (expenses.length){
+  if (!SPEND_OFF && expenses.length){
     const firstExpDate = expenses.reduce((min,e)=>e.date<min?e.date:min, expenses[0].date);
     const spendDates = new Set(expenses.map(e=>e.date));
     const start = parseIso(firstExpDate);
@@ -3557,7 +3558,7 @@ function buildCombinedReport(){
 
   /* — Money — (only when spending was logged in this period; the Spending tab is retired) */
   const list = expenses.filter(e=>r.match(e.date));
-  if (list.length){
+  if (!SPEND_OFF && list.length){
     lines.push("", "— Money —");
     const total = sum(list);
     lines.push(`Total spent: ${fmt(total)} across ${list.length} entries`);
@@ -3634,7 +3635,7 @@ function renderReportCharts(){
   const list = expenses.filter(e=>r.match(e.date));
   const prevList = expenses.filter(e=>prev.match(e.date));
   let spendHtml;
-  if (!list.length && !prevList.length){
+  if (SPEND_OFF || (!list.length && !prevList.length)){
     spendHtml = null;
   } else {
     const t1 = sum(list), t2 = sum(prevList);
@@ -3721,7 +3722,7 @@ function renderReportHeadline(){
 
   const sigs=[];
   sigs.push(moodAvg!=null ? `Mood <b>${moodAvg.toFixed(1)}</b>${rpArrow(moodAvg, prevMoodAvg, true)}` : `Mood <span class="na">—</span>`);
-  if (list.length) sigs.push(`Spent <b>${fmt0(total)}</b>${prevList.length ? rpArrow(total, sum(prevList), false) : ""}`);
+  if (!SPEND_OFF && list.length) sigs.push(`Spent <b>${fmt0(total)}</b>${prevList.length ? rpArrow(total, sum(prevList), false) : ""}`);
   const hs = habitStatsIn(r);
   if (hs.logged) sigs.push(`Habit <b>${hs.full+hs.micro}/${r.days}</b>`);
   sigs.push(`<span class="hl">Poop</span> <b>${wentDays}/${r.days}</b>`);
@@ -3772,7 +3773,7 @@ function csvCell(v){
 function buildPeriodCsv(){
   const {cur:r} = repRanges();
   const rows = [["date","type","detail","amount","note"]];
-  expenses.filter(e=>r.match(e.date)).forEach(e=>
+  if (!SPEND_OFF) expenses.filter(e=>r.match(e.date)).forEach(e=>
     rows.push([e.date, "Expense", catById(e.cat).name, e.amt.toFixed(2), e.note||""]));
   const entries = journal.filter(e=>r.match(e.date));
   entries.forEach(e=>{
