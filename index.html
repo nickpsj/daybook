@@ -742,11 +742,40 @@ svg circle[data-cat]{cursor:pointer}
 .rvdone b{font-weight:600}
 .rvnav{display:flex; align-items:center; gap:8px; padding-top:8px}
 .rvnav .count{flex:1}
+/* ---------- polish ---------- */
+input[type=checkbox], input[type=radio]{accent-color:var(--accent)}
+.today-head{display:flex; flex-direction:column; gap:10px; width:100%}
+.today-head .brand{align-items:baseline}
+.today-head .hi{font-size:13px; color:var(--ink-3); white-space:nowrap}
+.tprog{display:flex; gap:6px; flex-wrap:wrap}
+[data-fold="mood"].compact .card-h{padding-bottom:16px}
+@media (max-width:420px){ .card[data-fold] .card-h .hint{display:none} }
+.tprog button{display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:600; padding:5px 10px; border-radius:999px; background:var(--surface-2); color:var(--ink-3); border:1px solid var(--hairline)}
+.tprog button.ok{background:var(--accent-soft); color:var(--accent); border-color:transparent}
+.foldbtn{font-size:12.5px; color:var(--ink-3); padding:4px 8px; border-radius:999px; border:1px solid var(--hairline)}
+.card.compact .monthnav, .card.compact .strip, .card.compact .hlegend, .card.compact [id$="strip-hint"]{display:none !important}
+.datarow{flex-wrap:wrap; row-gap:4px; gap:4px 8px}
+.datarow button{white-space:nowrap}
+.minitoast{position:fixed; left:50%; transform:translateX(-50%) translateY(8px); bottom:calc(74px + env(safe-area-inset-bottom, 0px)); z-index:56;
+  background:var(--ink); color:var(--ground); border-radius:999px; padding:8px 16px; font-size:13.5px; font-weight:600; box-shadow:var(--shadow);
+  opacity:0; pointer-events:none; transition:opacity .18s, transform .18s; white-space:nowrap}
+.minitoast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+.card{transition:box-shadow .15s}
+@media (pointer:coarse){
+  .mood, .chip, .habit, .shuffle, .navbtn{min-height:38px}
+  .fchips .chip{min-height:36px}
+  .gpill.cyc{padding:4px 10px}
+  .btn{min-height:42px}
+}
+@media (prefers-reduced-motion:reduce){ .minitoast{transition:none} }
 </style>
 
 <div class="app">
   <header class="topbar">
-    <div class="brand"><h1>Daybook</h1><span class="sub">goals &amp; journal</span></div>
+    <div class="today-head">
+      <div class="brand"><h1>Daybook</h1><span class="hi" id="hd-hi"></span></div>
+      <div class="tprog" id="hd-prog"></div>
+    </div>
   </header>
 
   <!-- ============ SPENDING ============ -->
@@ -1008,8 +1037,8 @@ svg circle[data-cat]{cursor:pointer}
       </div>
     </section>
 
-    <section class="card">
-      <div class="card-h"><h3>Poop log</h3><span class="hint" id="p-hint"></span></div>
+    <section class="card compact" data-fold="poop">
+      <div class="card-h"><h3>Poop log</h3><span class="hint" id="p-hint"></span><button class="foldbtn" type="button" data-foldbtn>Week ▾</button></div>
       <div class="chartbody">
         <div class="ptoday" id="p-today"></div>
         <div class="chips pbuttons" id="p-buttons"></div>
@@ -1022,8 +1051,8 @@ svg circle[data-cat]{cursor:pointer}
       <div class="strip" id="p-strip"></div>
     </section>
 
-    <section class="card">
-      <div class="card-h"><h3>Pee log</h3><span class="hint" id="pe-hint"></span></div>
+    <section class="card compact" data-fold="pee">
+      <div class="card-h"><h3>Pee log</h3><span class="hint" id="pe-hint"></span><button class="foldbtn" type="button" data-foldbtn>Week ▾</button></div>
       <div class="chartbody">
         <div class="ptoday" id="pe-today"></div>
         <div class="chips pbuttons" id="pe-buttons"></div>
@@ -1036,8 +1065,8 @@ svg circle[data-cat]{cursor:pointer}
       <div class="strip" id="pe-strip"></div>
     </section>
 
-    <section class="card">
-      <div class="card-h"><h3>Mood</h3></div>
+    <section class="card compact" data-fold="mood">
+      <div class="card-h"><h3>Mood this week</h3><button class="foldbtn" type="button" data-foldbtn>Show week ▾</button></div>
       <div class="monthnav" style="justify-content:center; padding:12px 18px 0">
         <button class="navbtn" id="m-wprev" aria-label="Previous week" type="button">‹</button>
         <span class="cal-mlabel" id="m-wlabel" style="font-size:13.5px"></span>
@@ -1216,6 +1245,7 @@ svg circle[data-cat]{cursor:pointer}
   </div>
 </div>
 
+<div class="minitoast" id="minitoast" role="status" aria-live="polite"></div>
 <div class="toast" id="undo-toast" hidden>
   <span id="undo-label"></span>
   <button id="undo-btn">Undo</button>
@@ -2573,7 +2603,7 @@ function renderList(){
   }));
 }
 
-function renderJournal(){ if (typeof renderNudges==="function") renderNudges(); if (typeof renderQuick==="function") renderQuick(); if (typeof renderFlow==="function") renderFlow(); renderStrip(); renderFlash(); renderStreakNudge(); renderPoop(); renderPee(); renderWeekNav(); renderTodos(); renderList(); renderReview(); renderBackupLine(); renderCheckinToggle(); }
+function renderJournal(){ if (typeof renderHeader==="function") renderHeader(); if (typeof renderNudges==="function") renderNudges(); if (typeof renderQuick==="function") renderQuick(); if (typeof renderFlow==="function") renderFlow(); renderStrip(); renderFlash(); renderStreakNudge(); renderPoop(); renderPee(); renderWeekNav(); renderTodos(); renderList(); renderReview(); renderBackupLine(); renderCheckinToggle(); }
 
 /* =====================================================
    GOALS — yearly goal cards, a monthly habit (full + bad-day version), quarterly if–then plans.
@@ -2933,7 +2963,7 @@ function renderSundayReview(){
     save("db_reviews",reviews);
     delete rvDraft[wk];
     rvOpen = false; rvStep = 0;
-    renderSundayReview(); renderNudges();
+    renderSundayReview(); renderNudges(); toast("Review saved ✓");
   };
 }
 $("#rv-prev").onclick = ()=>{ rvWeek.setDate(rvWeek.getDate()-7); rvOpen = false; rvStep = 0; renderSundayReview(); };
@@ -3067,7 +3097,7 @@ function quickLogHabit(st){
   }
   save("db_journal", journal);
   if (selJDate===today && !editingEntry){ selMH = ""; }
-  renderJournal(); renderGoalBox();
+  renderJournal(); renderGoalBox(); toast(`Habit: ${MH.find(x=>x.id===st)?.label} ✓`);
 }
 
 function backupJson(){
@@ -3199,7 +3229,7 @@ $("#q-save").onclick = ()=>{
   e.quick = true;
   save("db_journal", journal);
   qEditing = false;
-  renderJournal(); renderGoalBox();
+  renderJournal(); renderGoalBox(); toast("Saved for today ✓");
 };
 $("#q-edit").onclick = ()=>{
   const e = todayEntry();
@@ -3313,8 +3343,8 @@ function addStep(t){
   e.flow = e.flow || [];
   e.flow.push($("#df-times").checked ? {t, at:nowHM()} : {t});
   save("db_journal", journal);
-  $("#df-saved").textContent = "Saved";
-  renderFlow(); renderList();
+  $("#df-saved").textContent = "";
+  renderFlow(); renderList(); renderHeader(); toast(`Added: ${t}`);
 }
 function stepHtml(s, i, removable){
   return `<span class="fstep">${s.at?`<span class="tm">${s.at}</span>`:""}${esc(s.t)}${removable?`<button type="button" data-fdel="${i}" aria-label="Remove ${esc(s.t)}">×</button>`:""}</span>`;
@@ -3391,6 +3421,42 @@ function renderYourDays(){
 }
 $("#yd-prev").onclick = ()=>{ ydMonth = new Date(ydMonth.getFullYear(), ydMonth.getMonth()-1, 1); renderYourDays(); };
 $("#yd-next").onclick = ()=>{ ydMonth = new Date(ydMonth.getFullYear(), ydMonth.getMonth()+1, 1); renderYourDays(); };
+
+/* =====================================================
+   POLISH — today header, foldable week strips, small confirmation toast
+===================================================== */
+let toastTimer;
+function toast(msg){
+  const el = $("#minitoast"); if (!el) return;
+  el.textContent = msg; el.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>el.classList.remove("show"), 1600);
+}
+function renderHeader(){
+  const now = new Date(), h = now.getHours();
+  const hi = h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+  $("#hd-hi").textContent = `${hi} · ${now.toLocaleDateString("en-SG",{weekday:"short", day:"numeric", month:"short"})}`;
+  const e = typeof todayEntry==="function" ? todayEntry() : null;
+  const m = mhFor(todayIso());
+  const items = [
+    {k:"checkin", label:"Check-in", ok:!!(e && e.quick)},
+    ...(m ? [{k:"habit", label:"Habit", ok:!!mhDayStatus(todayIso())}] : []),
+    {k:"flow", label:e?.flow?.length ? `Flow ${e.flow.length}` : "Flow", ok:!!(e?.flow?.length)},
+  ];
+  $("#hd-prog").innerHTML = items.map(x=>`<button type="button" class="${x.ok?"ok":""}" data-hd="${x.k}">${x.ok?"✓ ":""}${x.label}</button>`).join("");
+  $("#hd-prog").querySelectorAll("[data-hd]").forEach(b=>b.onclick=()=>{
+    setTab("journal");
+    const target = b.dataset.hd==="flow" ? $("#df-card") : $("#q-card");
+    setTimeout(()=>target && target.scrollIntoView({behavior:"smooth", block:"start"}), 30);
+  });
+}
+let foldOpen = load("db_foldopen", {});
+document.querySelectorAll("[data-fold]").forEach(card=>{
+  const k = card.dataset.fold, btn = card.querySelector("[data-foldbtn]");
+  const apply = ()=>{ card.classList.toggle("compact", !foldOpen[k]); if (btn) btn.textContent = foldOpen[k] ? "Hide ▴" : (k==="mood" ? "Show week ▾" : "Week ▾"); };
+  if (btn) btn.onclick = ()=>{ foldOpen[k] = !foldOpen[k]; save("db_foldopen", foldOpen); apply(); };
+  apply();
+});
+setInterval(()=>{ if (!document.hidden) renderHeader(); }, 60000);
 
 /* =====================================================
    REVIEW
