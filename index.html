@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#f6f8f6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#101312" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="icon.png">
-<title>Daybook — spending & journal</title>
+<title>Daybook — goals & journal</title>
 <style>
 /* ---------- tokens ---------- */
 :root{
@@ -605,11 +605,68 @@ svg circle[data-cat]{cursor:pointer}
   opacity:0; transform:translate(-50%,calc(-100% - 10px)); transition:opacity .1s; max-width:220px}
 #tip .t-k{opacity:.75}
 #tip .t-v{font-weight:600; font-variant-numeric:tabular-nums}
+
+/* ---------- goals ---------- */
+.gintro{padding:4px 18px 0; color:var(--ink-2); font-size:13.5px; line-height:1.55}
+.glist{display:flex; flex-direction:column}
+.goal{display:flex; gap:12px; padding:14px 18px; border-top:1px solid var(--hairline); align-items:flex-start}
+.goal:first-child{border-top:none}
+.goal .gdot{width:12px; height:12px; border-radius:50%; margin-top:5px; flex:0 0 auto}
+.goal .gmain{flex:1; min-width:0}
+.goal .gname{font-weight:600; font-size:15px}
+.goal .gsub{color:var(--ink-2); font-size:13px; margin-top:3px; line-height:1.45}
+.goal .gsub b{color:var(--ink-3); font-weight:600; font-size:11px; letter-spacing:.05em; text-transform:uppercase; margin-right:6px}
+.goal .gbtns{display:flex; gap:2px}
+.goal .gbtns button{width:28px; height:28px; border-radius:50%; color:var(--ink-3); display:grid; place-items:center}
+.goal .gbtns button:hover{background:var(--surface-2); color:var(--ink)}
+.goal .gstat{display:flex; gap:6px; flex-wrap:wrap; margin-top:9px}
+.goal .gstat .chip{padding:4px 10px; font-size:12px}
+.gpill{display:inline-block; font-size:11px; font-weight:600; padding:2px 8px; border-radius:999px; background:var(--surface-2); color:var(--ink-2); margin-left:8px; vertical-align:2px}
+.gpill.st-on{background:rgba(0,131,0,.12); color:var(--good)}
+.gpill.st-risk{background:rgba(237,161,0,.16); color:#9a6a00}
+.gpill.st-off{background:rgba(195,54,54,.12); color:var(--bad)}
+.gpill.st-done{background:var(--accent-soft); color:var(--accent)}
+.gform{padding:14px 18px 16px; border-top:1px solid var(--hairline); display:flex; flex-direction:column; gap:10px}
+.gform .field input, .gform select, .rvq input{width:100%; min-width:0}
+.gform .actions{display:flex; justify-content:flex-end; gap:8px}
+.gform .chips{margin-top:0}
+.gadd{display:block; margin:6px 18px 16px}
+.mhsum{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; padding:4px 18px 4px}
+.mhsum div{background:var(--surface-2); border-radius:8px; padding:8px 10px}
+.mhsum .k{font-size:11px; color:var(--ink-3); text-transform:uppercase; letter-spacing:.05em; font-weight:600}
+.mhsum .v{font-size:18px; font-weight:600; font-variant-numeric:tabular-nums}
+.itlist{padding:2px 18px 14px}
+.itrow{display:flex; gap:10px; align-items:flex-start; padding:9px 0; border-top:1px solid var(--hairline); font-size:13.5px; line-height:1.45}
+.itrow:first-child{border-top:none}
+.itrow .dot{width:9px; height:9px; border-radius:50%; margin-top:6px; flex:0 0 auto}
+.itrow .t{flex:1}
+.itrow .t i{color:var(--ink-3); font-style:normal; font-size:11.5px; text-transform:uppercase; letter-spacing:.05em; font-weight:600}
+.itrow .x{color:var(--ink-3); width:24px; height:24px; border-radius:50%}
+.itrow .x:hover{color:var(--bad); background:var(--surface-2)}
+.jgoalbox{margin:2px 0 14px}
+.mhline{font-size:13px; color:var(--ink-2); margin:-2px 0 8px; line-height:1.45}
+.mhwarn{font-size:12.5px; color:var(--bad); margin:6px 0 0}
+.gprow{display:flex; gap:12px; align-items:center; padding:10px 0; border-top:1px solid var(--hairline); font-size:13.5px}
+.gprow:first-child{border-top:none}
+.gprow .nm{flex:1; min-width:0; font-weight:500}
+.gprow .num{color:var(--ink-2); font-variant-numeric:tabular-nums; white-space:nowrap; font-size:12.5px}
+.rvgoal{padding:14px 0; border-top:1px solid var(--hairline)}
+.rvgoal:first-child{border-top:none; padding-top:6px}
+.rvgoal h4{font-size:14.5px; font-weight:600; display:flex; align-items:center; gap:8px}
+.rvgoal h4 .dot{width:10px; height:10px; border-radius:50%}
+.rvstats{font-size:12.5px; color:var(--ink-3); margin:3px 0 8px}
+.rvnotes{background:var(--surface-2); border-radius:8px; padding:8px 11px; font-size:13px; line-height:1.5; color:var(--ink-2); margin-bottom:10px}
+.rvnotes .d{color:var(--ink-3); font-weight:600; font-size:11.5px; margin-right:6px}
+.rvnotes .none{color:var(--ink-3)}
+.rvq{display:flex; flex-direction:column; gap:8px}
+.rvsave{display:flex; justify-content:flex-end; align-items:center; gap:10px; padding-top:6px}
+.rvsave .ok{color:var(--good); font-size:12.5px}
+@media (max-width:520px){ .mhsum{grid-template-columns:repeat(2,1fr)} }
 </style>
 
 <div class="app">
   <header class="topbar">
-    <div class="brand"><h1>Daybook</h1><span class="sub">spending &amp; journal</span></div>
+    <div class="brand"><h1>Daybook</h1><span class="sub">goals &amp; journal</span></div>
   </header>
 
   <!-- ============ SPENDING ============ -->
@@ -671,6 +728,55 @@ svg circle[data-cat]{cursor:pointer}
     </div>
 
     <section class="card ledger" id="ledger" aria-label="Expenses this month"></section>
+  </main>
+
+  <!-- ============ GOALS ============ -->
+  <main id="view-goals" class="stack" hidden>
+    <section class="card">
+      <div class="card-h"><h3 id="g-title">Your goals</h3><span class="hint" id="g-count"></span></div>
+      <p class="gintro" id="g-intro">Write 3 to 5 goals for the year. For each one, say how hard it is, why it matters, and how it'll feel when you get there.</p>
+      <div class="glist" id="g-list"></div>
+      <div class="gform" id="g-form" hidden>
+        <div class="field"><label for="g-name">Goal</label><input id="g-name" type="text" maxlength="80" placeholder="e.g. Support my kid through Primary 1"></div>
+        <div><div class="jlabel">How hard is it?</div><div class="chips" id="g-diff"></div></div>
+        <div class="field"><label for="g-why">Why it matters</label><input id="g-why" type="text" maxlength="120" placeholder="The real reason"></div>
+        <div class="field"><label for="g-feel">How it'll feel</label><input id="g-feel" type="text" maxlength="80" placeholder="Calm, proud, in control…"></div>
+        <div class="actions"><button class="btn ghost" id="g-cancel" type="button">Cancel</button><button class="btn" id="g-save" type="button">Save goal</button></div>
+      </div>
+      <button class="shuffle gadd" id="g-add" type="button">+ Add a goal</button>
+    </section>
+
+    <section class="card">
+      <div class="card-h">
+        <h3>Monthly habit</h3>
+        <span class="pix-nav">
+          <button class="navbtn" id="mh-prev" aria-label="Previous month" type="button">‹</button>
+          <span class="cal-mlabel" id="mh-label"></span>
+          <button class="navbtn" id="mh-next" aria-label="Next month" type="button">›</button>
+        </span>
+      </div>
+      <p class="gintro">Pick one habit for this month. Write a full version, and a tiny version for bad days. On a bad day, do the tiny version instead of skipping, and never miss twice in a row.</p>
+      <div class="gform" style="border-top:none">
+        <div><div class="jlabel">For which goal?</div><div class="chips" id="mh-goals"></div></div>
+        <div class="field"><label for="mh-full">Full version</label><input id="mh-full" type="text" maxlength="80" placeholder="e.g. 30 min run"></div>
+        <div class="field"><label for="mh-micro">Bad-day version</label><input id="mh-micro" type="text" maxlength="80" placeholder="e.g. 5 min walk"></div>
+        <div class="field"><label for="mh-reward">Reward at month end</label><input id="mh-reward" type="text" maxlength="80" placeholder="Something you'll look forward to"></div>
+        <div class="actions"><span class="count" id="mh-status"></span><button class="btn" id="mh-save" type="button">Save habit</button></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-h"><h3>If–then plans</h3><span class="hint">for when things go wrong</span></div>
+      <p class="gintro">Imagine it's the end of the quarter and a goal has failed. What went wrong? Write a plan for it.</p>
+      <div class="gform" style="border-top:none">
+        <div class="chips rpmodes" id="it-q"></div>
+        <div><div class="jlabel">For which goal?</div><div class="chips" id="it-goals"></div></div>
+        <div class="field"><label for="it-if">If…</label><input id="it-if" type="text" maxlength="100" placeholder="e.g. I work late at the plant"></div>
+        <div class="field"><label for="it-then">Then I'll…</label><input id="it-then" type="text" maxlength="100" placeholder="e.g. do the 5-minute version before bed"></div>
+        <div class="actions"><button class="btn" id="it-add" type="button">Add plan</button></div>
+      </div>
+      <div class="itlist" id="it-list"></div>
+    </section>
   </main>
 
   <!-- ============ JOURNAL ============ -->
@@ -739,6 +845,19 @@ svg circle[data-cat]{cursor:pointer}
       <div class="hadd" id="h-addrow" hidden>
         <input id="h-input" type="text" placeholder="Add a habit…" maxlength="40">
         <button class="btn ghost" id="h-add-btn" type="button">Add</button>
+      </div>
+
+      <div class="jgoalbox" id="j-goalbox" hidden>
+        <div id="j-mhbox" hidden>
+          <div class="jlabel">This month's habit</div>
+          <div class="mhline" id="j-mhline"></div>
+          <div class="moods" id="j-mh" role="group" aria-label="Did you do this month's habit?"></div>
+          <div class="mhwarn" id="j-mhwarn" hidden></div>
+        </div>
+        <div id="j-gtagbox" hidden style="margin-top:12px">
+          <div class="jlabel">This entry is about</div>
+          <div class="chips" id="j-gtags" style="margin-top:0" role="group" aria-label="Goals this entry is about"></div>
+        </div>
       </div>
 
       <div class="checkin-grid">
@@ -816,11 +935,35 @@ svg circle[data-cat]{cursor:pointer}
   <!-- ============ REVIEW ============ -->
   <main id="view-review" class="stack" hidden>
     <section class="card">
+      <div class="card-h">
+        <h3>Sunday review</h3>
+        <span class="pix-nav">
+          <button class="navbtn" id="rv-prev" aria-label="Previous week" type="button">‹</button>
+          <span class="cal-mlabel" id="rv-label"></span>
+          <button class="navbtn" id="rv-next" aria-label="Next week" type="button">›</button>
+        </span>
+      </div>
+      <div class="chartbody" id="rv-body"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-h">
+        <h3>Goal progress</h3>
+        <span class="pix-nav">
+          <button class="navbtn" id="gp-prev" aria-label="Previous month" type="button">‹</button>
+          <span class="cal-mlabel" id="gp-label"></span>
+          <button class="navbtn" id="gp-next" aria-label="Next month" type="button">›</button>
+        </span>
+      </div>
+      <div class="chartbody" id="gp-body"></div>
+    </section>
+
+    <section class="card" hidden>
       <div class="card-h"><h3>Budgets</h3><button class="shuffle" id="b-edit">Edit budgets</button></div>
       <div class="chartbody" id="b-body"></div>
     </section>
 
-    <section class="card">
+    <section class="card" hidden>
       <div class="card-h">
         <h3>Spending calendar</h3>
         <span class="pix-nav">
@@ -947,9 +1090,9 @@ svg circle[data-cat]{cursor:pointer}
 
 <nav class="tabbar" aria-label="Sections">
   <div class="tabbar-inner">
-    <button class="tabbtn" data-tab="spend" aria-current="false">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><path d="M7 15h3"/></svg>
-      <span>Spending</span>
+    <button class="tabbtn" data-tab="goals" aria-current="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg>
+      <span>Goals</span>
     </button>
     <button class="tabbtn" data-tab="journal" aria-current="false">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
@@ -1071,6 +1214,10 @@ let todos    = load("db_todos",[]);      // {id, date, text, done, ts}
 let trash    = load("db_trash",[]);      // {tid, kind:"expense"|"entry"|"poop"|"todo", item, delAt}
 let userEmail = load("db_email","");
 let lastExport = load("db_lastexport","");   // ISO date of the last successful export
+let goals    = load("db_goals",[]);      // {id, name, why, feel, diff, status, v, removed?}
+let ifthens  = load("db_ifthens",[]);    // {id, q:"Q1".."Q4", goal, ifx, then}
+let mhabits  = load("db_mhabits",{});    // {"YYYY-MM": {goal, full, micro, reward}}
+let reviews  = load("db_reviews",{});    // {"<monday iso>": {<goalId>: {worked, derailed, next}}}
 let recurring = load("db_recurring",[]);     // {id, amt, cat, note, day, removed?} — templates, not expenses
 
 let habits = load("db_habits", null);    // {id, name, v, removed?}
@@ -1167,11 +1314,12 @@ function hideTip(){ tip.style.opacity=0; }
 document.addEventListener("touchstart", hideTip, {passive:true});
 
 /* ---------- tabs ---------- */
-const views = {spend:$("#view-spend"), journal:$("#view-journal"), review:$("#view-review")};
+const views = {goals:$("#view-goals"), spend:$("#view-spend"), journal:$("#view-journal"), review:$("#view-review")};
 const tabButtons = document.querySelectorAll(".tabbtn");
 function setTab(which){
   if (which==="money" || which==="life") which = "review";   // migrate old saved tab
-  if (!views[which]) which = "spend";
+  if (which==="spend") which = "goals";   // Spending tab retired; its data is kept and still exported
+  if (!views[which]) which = "journal";
   hideTip();
   tabButtons.forEach(b=>b.setAttribute("aria-current", b.dataset.tab===which ? "true" : "false"));
   for (const k in views) views[k].hidden = k!==which;
@@ -1649,6 +1797,7 @@ $("#j-toggle").onclick = ()=>{
 
 function yesterdayIso(){ const d = new Date(); d.setDate(d.getDate()-1); return isoDate(d); }
 function updateJDateLabel(){
+  if (typeof renderGoalBox==="function") setTimeout(renderGoalBox);
   const iso = editingEntry ? (journal.find(e=>e.id===editingEntry)?.date || selJDate) : selJDate;
   $("#j-date").textContent = parseIso(iso).toLocaleDateString(undefined,{weekday:"long", month:"long", day:"numeric"});
   $("#j-date-toggle").classList.toggle("disabled", !!editingEntry);
@@ -1879,14 +2028,14 @@ function clearCheckin(){
 $("#j-save").onclick = ()=>{
   const text = jText.value.trim();
   const {gratitude, win, challenge, forward} = checkinFields();
-  const hasAny = text || selMood || selGout || selHabits.size || gratitude.length || win || challenge || forward;
+  const hasAny = text || selMood || selGout || selHabits.size || gratitude.length || win || challenge || forward || selMH || selGTags.size;
   if (!hasAny){ jText.focus(); return; }
   if (editingEntry){
     const e = journal.find(x=>x.id===editingEntry);
-    if (e){ e.text=text; e.mood=selMood; e.goutSeverity=selGout; e.habits=[...selHabits]; e.gratitude=gratitude; e.win=win; e.challenge=challenge; e.forward=forward; if(text && !e.prompt) e.prompt=curPrompt; }
+    if (e){ e.text=text; e.mood=selMood; e.goutSeverity=selGout; e.habits=[...selHabits]; e.gratitude=gratitude; e.win=win; e.challenge=challenge; e.forward=forward; e.mh=selMH; e.goals=[...selGTags]; if(text && !e.prompt) e.prompt=curPrompt; }
     stopEditEntry();
   } else {
-    journal.push({id:uid(), date:selJDate, mood:selMood, goutSeverity:selGout, habits:[...selHabits], gratitude, win, challenge, forward, prompt:text?curPrompt:"", text, ts:Date.now()});
+    journal.push({id:uid(), date:selJDate, mood:selMood, goutSeverity:selGout, habits:[...selHabits], mh:selMH, goals:[...selGTags], gratitude, win, challenge, forward, prompt:text?curPrompt:"", text, ts:Date.now()});
   }
   save("db_journal",journal);
   jText.value=""; $("#j-count").textContent="";
@@ -1894,6 +2043,7 @@ $("#j-save").onclick = ()=>{
   selMood=0; renderMoodPicker();
   selGout=""; renderGoutPicker();
   selHabits.clear(); renderHabitPicker();
+  selMH = ""; selGTags.clear();
   selJDate = todayIso(); weekStart = mondayOf(new Date()); renderWeekNav(); updateJDateLabel(); renderTodos();
   $("#j-shuffle").click();
   renderJournal();
@@ -1908,6 +2058,7 @@ function startEditEntry(id){
   selMood = e.mood || 0; renderMoodPicker();
   selGout = e.goutSeverity || ""; renderGoutPicker();
   selHabits = new Set(e.habits || []); renderHabitPicker();
+  selMH = e.mh || ""; selGTags = new Set(e.goals || []);
   const grats = e.gratitude || [];
   $("#j-g1").value = grats[0] || "";
   $("#j-g2").value = grats[1] || "";
@@ -1940,6 +2091,7 @@ $("#j-cancel").onclick = ()=>{
   selMood=0; renderMoodPicker();
   selGout=""; renderGoutPicker();
   selHabits.clear(); renderHabitPicker();
+  selMH = ""; selGTags.clear();
   stopEditEntry();
 };
 
@@ -2203,7 +2355,7 @@ function renderList(){
         <div class="summary">
           <div class="meta"><span class="chev" aria-hidden="true">›</span><span class="d">${dayLabel(e.date)}</span>${
             m?`<span class="moodchip" data-fm="${m.n}" title="Show all ${m.label} days"><span class="dot" style="background:var(${m.v})"></span>${m.label}</span>`:""}${
-            g?`<span class="moodchip"><span class="dot" style="background:var(${g.v})"></span>Gout: ${g.label}</span>`:""}${habitChips}</div>
+            g?`<span class="moodchip"><span class="dot" style="background:var(${g.v})"></span>Gout: ${g.label}</span>`:""}${habitChips}${entryGoalChips(e)}</div>
           ${!open?`<div class="preview">${highlight(esc(entryPreview(e)),query)}</div>`:""}
         </div>
         ${open?`${ci.join("")}
@@ -2264,6 +2416,322 @@ function renderList(){
 }
 
 function renderJournal(){ renderStrip(); renderFlash(); renderStreakNudge(); renderPoop(); renderPee(); renderWeekNav(); renderTodos(); renderList(); renderReview(); renderBackupLine(); renderCheckinToggle(); }
+
+/* =====================================================
+   GOALS — yearly goal cards, a monthly habit (full + bad-day version), quarterly if–then plans.
+   Journal entries carry e.mh ("full"|"micro"|"missed") and e.goals ([goalId]); Review reads both.
+===================================================== */
+const GOAL_COLORS = ["--cat-1","--cat-2","--cat-3","--cat-5","--cat-8","--cat-6","--cat-7","--cat-4"];
+const MAX_GOALS = 5;
+const DIFFS = [{id:"easy",label:"Easy"},{id:"medium",label:"Medium"},{id:"hard",label:"Hard"}];
+const GSTATUS = [
+  {id:"on",   label:"On track",  cls:"st-on"},
+  {id:"risk", label:"At risk",   cls:"st-risk"},
+  {id:"off",  label:"Off track", cls:"st-off"},
+  {id:"done", label:"Done",      cls:"st-done"},
+];
+const MH = [
+  {id:"full",   label:"Full",   v:"--mood-5"},
+  {id:"micro",  label:"Micro",  v:"--cat-3"},
+  {id:"missed", label:"Missed", v:"--mood-1"},
+];
+const activeGoals = () => goals.filter(g=>!g.removed);
+const goalById = id => goals.find(g=>g.id===id);
+const quarterOf = d => "Q" + (Math.floor(d.getMonth()/3)+1);
+function nextGoalColor(){
+  const used = activeGoals().map(g=>g.v);
+  return GOAL_COLORS.find(c=>!used.includes(c)) || GOAL_COLORS[activeGoals().length % GOAL_COLORS.length];
+}
+function goalYear(){ const n = new Date(); return n.getMonth()===11 ? n.getFullYear()+1 : n.getFullYear(); }
+
+/* --- goal cards --- */
+let gEditing = null, gFormOpen = false, gDiff = "medium";
+function renderGoalDiff(){
+  $("#g-diff").innerHTML = DIFFS.map(d=>`<button class="chip" type="button" data-d="${d.id}" aria-pressed="${d.id===gDiff}">${d.label}</button>`).join("");
+  $("#g-diff").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{ gDiff=b.dataset.d; renderGoalDiff(); });
+}
+function openGoalForm(id){
+  gEditing = id || null; gFormOpen = true;
+  const g = id ? goalById(id) : null;
+  $("#g-name").value = g?.name || ""; $("#g-why").value = g?.why || ""; $("#g-feel").value = g?.feel || "";
+  gDiff = g?.diff || "medium"; renderGoalDiff();
+  $("#g-save").textContent = g ? "Save changes" : "Save goal";
+  renderGoalList();
+  $("#g-name").focus();
+}
+function closeGoalForm(){ gEditing = null; gFormOpen = false; renderGoalList(); }
+function saveGoal(){
+  const name = $("#g-name").value.trim();
+  if (!name){ $("#g-name").focus(); return; }
+  const why = $("#g-why").value.trim(), feel = $("#g-feel").value.trim();
+  if (gEditing){
+    const g = goalById(gEditing);
+    if (g){ g.name=name; g.why=why; g.feel=feel; g.diff=gDiff; }
+  } else {
+    if (activeGoals().length >= MAX_GOALS) return;
+    goals.push({id:uid(), name, why, feel, diff:gDiff, status:"on", v:nextGoalColor(), ts:Date.now()});
+  }
+  save("db_goals",goals);
+  closeGoalForm(); renderGoals(); renderJournal();
+}
+function renderGoalList(){
+  const act = activeGoals();
+  $("#g-title").textContent = `Your ${goalYear()} goals`;
+  $("#g-count").textContent = act.length ? `${act.length} of ${MAX_GOALS}` : "";
+  $("#g-intro").hidden = act.length >= 3 && !gFormOpen;
+  $("#g-list").innerHTML = act.map(g=>{
+    const diff = DIFFS.find(d=>d.id===g.diff);
+    const st = GSTATUS.find(x=>x.id===g.status) || GSTATUS[0];
+    return `<div class="goal">
+      <span class="gdot" style="background:var(${g.v})"></span>
+      <div class="gmain">
+        <div class="gname">${esc(g.name)}${diff?`<span class="gpill">${diff.label}</span>`:""}</div>
+        ${g.why?`<div class="gsub"><b>Why</b>${esc(g.why)}</div>`:""}
+        ${g.feel?`<div class="gsub"><b>Feeling</b>${esc(g.feel)}</div>`:""}
+        <div class="gstat">${GSTATUS.map(x=>`<button class="chip" type="button" data-gs="${g.id}" data-s="${x.id}" aria-pressed="${x.id===st.id}">${x.label}</button>`).join("")}</div>
+      </div>
+      <div class="gbtns"><button type="button" data-gedit="${g.id}" aria-label="Edit goal">✎</button><button type="button" data-gdel="${g.id}" aria-label="Remove goal">×</button></div>
+    </div>`;
+  }).join("");
+  $("#g-list").querySelectorAll("[data-gs]").forEach(b=>b.onclick=()=>{
+    const g = goalById(b.dataset.gs); if (!g) return;
+    g.status = b.dataset.s; save("db_goals",goals); renderGoalList(); renderReview();
+  });
+  $("#g-list").querySelectorAll("[data-gedit]").forEach(b=>b.onclick=()=>openGoalForm(b.dataset.gedit));
+  $("#g-list").querySelectorAll("[data-gdel]").forEach(b=>b.onclick=()=>{
+    const g = goalById(b.dataset.gdel); if (!g) return;
+    if (!confirm(`Remove "${g.name}"? Journal entries tagged with it keep their tag.`)) return;
+    g.removed = true; save("db_goals",goals); renderGoals(); renderJournal();
+  });
+  $("#g-form").hidden = !gFormOpen;
+  $("#g-add").hidden = gFormOpen || act.length >= MAX_GOALS;
+}
+$("#g-add").onclick = ()=>openGoalForm(null);
+$("#g-cancel").onclick = closeGoalForm;
+$("#g-save").onclick = saveGoal;
+
+/* --- goal chip picker (single select), shared by monthly habit + if–then --- */
+function goalChips(el, selected, onPick){
+  const act = activeGoals();
+  el.innerHTML = act.length
+    ? act.map(g=>`<button class="chip" type="button" data-g="${g.id}" aria-pressed="${g.id===selected}" style="--c:var(${g.v})"><span class="dot"></span>${esc(g.name)}</button>`).join("")
+    : `<span class="count">Add a goal above first.</span>`;
+  el.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>onPick(b.dataset.g===selected ? "" : b.dataset.g));
+}
+
+/* --- monthly habit --- */
+let mhMonth = new Date(); mhMonth.setDate(1);
+let mhGoal = "";
+function loadMonthHabitForm(){
+  const m = mhabits[monthKey(mhMonth)] || {};
+  mhGoal = m.goal || "";
+  $("#mh-full").value = m.full || ""; $("#mh-micro").value = m.micro || ""; $("#mh-reward").value = m.reward || "";
+  $("#mh-status").textContent = "";
+}
+function renderMonthHabit(){
+  $("#mh-label").textContent = `${MONTHS_LONG[mhMonth.getMonth()]} ${mhMonth.getFullYear()}`;
+  goalChips($("#mh-goals"), mhGoal, id=>{ mhGoal=id; renderMonthHabit(); });
+}
+$("#mh-prev").onclick = ()=>{ mhMonth = new Date(mhMonth.getFullYear(), mhMonth.getMonth()-1, 1); loadMonthHabitForm(); renderMonthHabit(); };
+$("#mh-next").onclick = ()=>{ mhMonth = new Date(mhMonth.getFullYear(), mhMonth.getMonth()+1, 1); loadMonthHabitForm(); renderMonthHabit(); };
+$("#mh-save").onclick = ()=>{
+  const full = $("#mh-full").value.trim();
+  if (!full){ $("#mh-full").focus(); return; }
+  const mk = monthKey(mhMonth), prevM = mhabits[mk];
+  // count the hit rate from the day a habit is first set mid-month, not from the 1st
+  const since = prevM?.since || (mk===monthKey(new Date()) ? todayIso() : "");
+  mhabits[mk] = {goal:mhGoal, full, micro:$("#mh-micro").value.trim(), reward:$("#mh-reward").value.trim(), since};
+  save("db_mhabits",mhabits);
+  $("#mh-status").textContent = "Saved";
+  renderGoalBox(); renderReview();
+};
+
+/* --- if–then plans --- */
+let itQ = quarterOf(new Date()), itGoal = "";
+function renderIfThen(){
+  $("#it-q").innerHTML = ["Q1","Q2","Q3","Q4"].map(q=>`<button class="chip" type="button" data-q="${q}" aria-pressed="${q===itQ}">${q}</button>`).join("");
+  $("#it-q").querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{ itQ=b.dataset.q; renderIfThen(); });
+  goalChips($("#it-goals"), itGoal, id=>{ itGoal=id; renderIfThen(); });
+  const list = ifthens.filter(x=>x.q===itQ);
+  $("#it-list").innerHTML = list.length ? list.map(x=>{
+    const g = goalById(x.goal);
+    return `<div class="itrow"><span class="dot" style="background:var(${g?g.v:"--ink-3"})"></span>
+      <div class="t">${g?`<i>${esc(g.name)}</i><br>`:""}If ${esc(x.ifx)}, then I'll ${esc(x.then)}.</div>
+      <button class="x" type="button" data-itdel="${x.id}" aria-label="Remove plan">×</button></div>`;
+  }).join("") : `<div class="count" style="padding:4px 0 2px">No plans for ${itQ} yet.</div>`;
+  $("#it-list").querySelectorAll("[data-itdel]").forEach(b=>b.onclick=()=>{
+    ifthens = ifthens.filter(x=>x.id!==b.dataset.itdel); save("db_ifthens",ifthens); renderIfThen();
+  });
+}
+$("#it-add").onclick = ()=>{
+  const ifx = $("#it-if").value.trim().replace(/^if\s+/i,""), then = $("#it-then").value.trim().replace(/^then\s+(i'll\s+)?/i,"");
+  if (!ifx){ $("#it-if").focus(); return; }
+  if (!then){ $("#it-then").focus(); return; }
+  ifthens.push({id:uid(), q:itQ, goal:itGoal, ifx, then, ts:Date.now()});
+  save("db_ifthens",ifthens);
+  $("#it-if").value = ""; $("#it-then").value = "";
+  renderIfThen();
+};
+
+function renderGoals(){ renderGoalList(); renderMonthHabit(); renderIfThen(); }
+loadMonthHabitForm();
+
+/* --- journal: monthly habit check + goal tags --- */
+let selMH = "";
+let selGTags = new Set();
+function mhFor(dateIso){ return mhabits[dateIso.slice(0,7)]; }
+function renderGoalBox(){
+  const date = (typeof selJDate==="string" && selJDate) ? selJDate : todayIso();
+  const m = mhFor(date);
+  const act = activeGoals();
+  $("#j-goalbox").hidden = !m && !act.length;
+  $("#j-mhbox").hidden = !m;
+  if (m){
+    const g = goalById(m.goal);
+    $("#j-mhline").innerHTML = `${g?`<b>${esc(g.name)}</b> · `:""}Full: ${esc(m.full)}${m.micro?` · Bad day: ${esc(m.micro)}`:""}`;
+    $("#j-mh").innerHTML = MH.map(x=>`<button class="mood" type="button" data-mh="${x.id}" aria-pressed="${x.id===selMH}" style="--c:var(${x.v})"><span class="dot"></span>${x.label}</button>`).join("");
+    $("#j-mh").querySelectorAll("[data-mh]").forEach(b=>b.onclick=()=>{ selMH = b.dataset.mh===selMH ? "" : b.dataset.mh; renderGoalBox(); });
+    const prev = parseIso(date); prev.setDate(prev.getDate()-1);
+    const prevIso = isoDate(prev);
+    const missedYesterday = journal.some(e=>e.date===prevIso && e.mh==="missed") && !journal.some(e=>e.date===prevIso && (e.mh==="full"||e.mh==="micro"));
+    const warn = $("#j-mhwarn");
+    warn.hidden = !(missedYesterday && selMH!=="full" && selMH!=="micro");
+    warn.textContent = selMH==="missed" ? "That's two misses in a row. Tomorrow, just do the bad-day version." : `You missed yesterday. Don't miss twice: even "${m.micro || "the tiny version"}" counts.`;
+  }
+  $("#j-gtagbox").hidden = !act.length;
+  // keep tags on removed goals visible while editing an old entry
+  const shown = [...act, ...[...selGTags].map(goalById).filter(g=>g && g.removed)];
+  $("#j-gtags").innerHTML = shown.map(g=>`<button class="chip" type="button" data-gt="${g.id}" aria-pressed="${selGTags.has(g.id)}" style="--c:var(${g.v})"><span class="dot"></span>${esc(g.name)}</button>`).join("");
+  $("#j-gtags").querySelectorAll("[data-gt]").forEach(b=>b.onclick=()=>{
+    const id = b.dataset.gt; selGTags.has(id) ? selGTags.delete(id) : selGTags.add(id); renderGoalBox();
+  });
+}
+function entryGoalChips(e){
+  const out = [];
+  if (e.mh){ const x = MH.find(m=>m.id===e.mh); if (x) out.push(`<span class="moodchip"><span class="dot" style="background:var(${x.v})"></span>Habit: ${x.label}</span>`); }
+  (e.goals||[]).forEach(id=>{ const g = goalById(id); if (g) out.push(`<span class="habitchip"><span class="dot" style="background:var(${g.v})"></span>${esc(g.name)}</span>`); });
+  return out.join("");
+}
+
+/* --- review: monthly goal progress --- */
+let gpMonth = new Date(); gpMonth.setDate(1);
+function mhDayStatus(dateIso){
+  // best status logged that day across entries: full > micro > missed
+  let best = "";
+  journal.forEach(e=>{
+    if (e.date!==dateIso || !e.mh) return;
+    if (e.mh==="full" || (e.mh==="micro" && best!=="full") || (e.mh==="missed" && !best)) best = e.mh;
+  });
+  return best;
+}
+function monthHabitStats(mk){
+  const since = mhabits[mk]?.since || "";
+  const [y,mo] = mk.split("-").map(Number);
+  const dim = new Date(y, mo, 0).getDate();
+  const today = todayIso();
+  let full=0, micro=0, missed=0, elapsed=0, streak=0, best=0, run=0;
+  for (let d=1; d<=dim; d++){
+    const iso = `${mk}-${pad(d)}`;
+    if (iso > today) break;
+    if (since && iso < since) continue;
+    elapsed++;
+    const st = mhDayStatus(iso);
+    if (st==="full") full++; else if (st==="micro") micro++; else if (st==="missed") missed++;
+    if (st==="full"||st==="micro"){ run++; best = Math.max(best, run); } else if (iso!==today) run = 0;
+  }
+  streak = run;
+  return {full, micro, missed, elapsed, unlogged: elapsed-full-micro-missed, rate: elapsed ? Math.round((full+micro)/elapsed*100) : 0, streak, best};
+}
+function renderGoalProgress(){
+  const mk = monthKey(gpMonth);
+  $("#gp-label").textContent = `${MONTHS_SHORT[gpMonth.getMonth()]} ${gpMonth.getFullYear()}`;
+  const el = $("#gp-body");
+  const act = activeGoals();
+  const m = mhabits[mk];
+  let html = "";
+  if (m){
+    const s = monthHabitStats(mk), g = goalById(m.goal);
+    html += `<div class="jlabel" style="margin-top:6px">Monthly habit${g?` · ${esc(g.name)}`:""}</div>
+      <div class="mhline">${esc(m.full)}${m.micro?` · bad day: ${esc(m.micro)}`:""}${m.reward?` · reward: ${esc(m.reward)}`:""}</div>
+      <div class="mhsum" style="padding:0 0 10px">
+        <div><div class="k">Hit rate</div><div class="v">${s.elapsed?s.rate+"%":"–"}</div></div>
+        <div><div class="k">Full</div><div class="v">${s.full}</div></div>
+        <div><div class="k">Micro</div><div class="v">${s.micro}</div></div>
+        <div><div class="k">Missed</div><div class="v">${s.missed + s.unlogged}</div></div>
+      </div>
+      <div class="count" style="margin-bottom:10px">${s.elapsed ? `Current streak ${s.streak} day${s.streak===1?"":"s"}, best ${s.best}. ${s.unlogged?`${s.unlogged} day${s.unlogged===1?"":"s"} not logged count as missed.`:""}` : "This month hasn't started yet."}</div>`;
+  } else {
+    html += `<div class="count" style="padding:6px 0 10px">No monthly habit set for this month. Set one on the Goals tab.</div>`;
+  }
+  if (act.length){
+    html += `<div class="jlabel">Journal entries per goal</div>` + act.map(g=>{
+      const tagged = journal.filter(e=>e.date.startsWith(mk) && (e.goals||[]).includes(g.id));
+      const moods = tagged.filter(e=>e.mood).map(e=>e.mood);
+      const avg = moods.length ? (moods.reduce((a,b)=>a+b,0)/moods.length) : 0;
+      const avgLabel = avg ? (moodByN(Math.round(avg))?.label || avg.toFixed(1)) : "";
+      const st = GSTATUS.find(x=>x.id===g.status) || GSTATUS[0];
+      const months = Object.values(mhabits).filter(x=>x.goal===g.id).length;
+      return `<div class="gprow"><span class="dot" style="width:10px;height:10px;border-radius:50%;background:var(${g.v})"></span>
+        <span class="nm">${esc(g.name)}<span class="gpill ${st.cls}">${st.label}</span></span>
+        <span class="num">${tagged.length} entr${tagged.length===1?"y":"ies"}${avgLabel?` · mood ${avgLabel}`:""}${months?` · habit ${months} mo`:""}</span></div>`;
+    }).join("");
+  } else {
+    html += `<div class="count">Add your goals on the Goals tab to see progress here.</div>`;
+  }
+  el.innerHTML = html;
+}
+$("#gp-prev").onclick = ()=>{ gpMonth = new Date(gpMonth.getFullYear(), gpMonth.getMonth()-1, 1); renderGoalProgress(); };
+$("#gp-next").onclick = ()=>{ gpMonth = new Date(gpMonth.getFullYear(), gpMonth.getMonth()+1, 1); renderGoalProgress(); };
+
+/* --- review: Sunday review (journal + goals, per week) --- */
+let rvWeek = mondayOf(new Date());
+function renderSundayReview(){
+  const wk = isoDate(rvWeek);
+  const end = new Date(rvWeek); end.setDate(end.getDate()+6);
+  const endIso = isoDate(end);
+  $("#rv-label").textContent = weekRangeLabel(wk);
+  const el = $("#rv-body");
+  const act = activeGoals();
+  if (!act.length){ el.innerHTML = `<div class="count" style="padding:6px 0">Add your goals on the Goals tab, then tag journal entries with them. Every Sunday, this card puts each goal next to what you wrote about it that week.</div>`; return; }
+  const inWeek = journal.filter(e=>e.date>=wk && e.date<=endIso).sort((a,b)=>a.date<b.date?-1:1);
+  const r = reviews[wk] || {};
+  const moods = inWeek.filter(e=>e.mood).map(e=>e.mood);
+  const avg = moods.length ? moods.reduce((a,b)=>a+b,0)/moods.length : 0;
+  let hab = {full:0, micro:0, missed:0};
+  for (let i=0;i<7;i++){ const d=new Date(rvWeek); d.setDate(d.getDate()+i); const st=mhDayStatus(isoDate(d)); if (st) hab[st]++; }
+  const snippet = e => [e.win&&`Win: ${e.win}`, e.challenge&&`Hard: ${e.challenge}`, e.text].filter(Boolean).join(" · ");
+  let html = `<div class="count" style="margin:4px 0 6px">${inWeek.length} entr${inWeek.length===1?"y":"ies"} this week${avg?` · average mood ${moodByN(Math.round(avg))?.label||avg.toFixed(1)}`:""}${(hab.full+hab.micro+hab.missed)?` · habit ${hab.full} full, ${hab.micro} micro, ${hab.missed} missed`:""}</div>`;
+  html += act.map(g=>{
+    const tagged = inWeek.filter(e=>(e.goals||[]).includes(g.id));
+    const st = GSTATUS.find(x=>x.id===g.status) || GSTATUS[0];
+    const a = r[g.id] || {};
+    return `<div class="rvgoal" data-rvg="${g.id}">
+      <h4><span class="dot" style="background:var(${g.v})"></span>${esc(g.name)}<span class="gpill ${st.cls}" style="margin-left:0">${st.label}</span></h4>
+      <div class="rvstats">${tagged.length} journal entr${tagged.length===1?"y":"ies"} about this goal</div>
+      <div class="rvnotes">${tagged.length ? tagged.map(e=>`<div><span class="d">${dayLabel(e.date)}</span>${esc(snippet(e)||"(no notes)").slice(0,220)}</div>`).join("") : `<span class="none">Nothing tagged this week. Tag entries in the Journal check-in.</span>`}</div>
+      <div class="rvq">
+        <div class="field"><label>What worked</label><input type="text" maxlength="140" data-k="worked" value="${esc(a.worked||"")}"></div>
+        <div class="field"><label>What got in the way</label><input type="text" maxlength="140" data-k="derailed" value="${esc(a.derailed||"")}"></div>
+        <div class="field"><label>Next week: if…, then I'll…</label><input type="text" maxlength="140" data-k="next" value="${esc(a.next||"")}"></div>
+      </div>
+    </div>`;
+  }).join("");
+  html += `<div class="rvsave"><span class="ok" id="rv-ok"></span><button class="btn" id="rv-save" type="button">Save review</button></div>`;
+  el.innerHTML = html;
+  $("#rv-save").onclick = ()=>{
+    const out = {};
+    el.querySelectorAll("[data-rvg]").forEach(box=>{
+      const o = {};
+      box.querySelectorAll("input[data-k]").forEach(i=>{ const v=i.value.trim(); if (v) o[i.dataset.k]=v; });
+      if (Object.keys(o).length) out[box.dataset.rvg] = o;
+    });
+    if (Object.keys(out).length) reviews[wk] = {...(reviews[wk]||{}), ...out}; else delete reviews[wk];
+    save("db_reviews",reviews);
+    $("#rv-ok").textContent = "Saved";
+  };
+}
+$("#rv-prev").onclick = ()=>{ rvWeek.setDate(rvWeek.getDate()-7); renderSundayReview(); };
+$("#rv-next").onclick = ()=>{ rvWeek.setDate(rvWeek.getDate()+7); renderSundayReview(); };
 
 /* =====================================================
    REVIEW
@@ -3063,6 +3531,7 @@ $("#rp-copy").onclick = ()=>copyText($("#rp-text").textContent, $("#rp-copy"));
 $("#rp-email").onclick = ()=>emailText(`Daybook report — ${periodRange(repPeriod, repOffset).shortLabel}`, $("#rp-text").textContent);
 
 function renderReview(){
+  renderSundayReview(); renderGoalProgress();
   renderBudgets(); renderHeatmap(); renderPixels(); renderPatterns(); renderRecords(); renderReport();
 }
 $("#b-edit").onclick = ()=>{ budgetEdit = !budgetEdit; renderBudgets(); };
@@ -3184,8 +3653,8 @@ function openDlg(mode){
   setStatus("");
   if (mode === "export"){
     dlg.title.textContent = "Export data";
-    dlg.sub.textContent = "This is everything Daybook knows — expenses, journal, poop log, pee log, to-dos, budgets. Copy it, then Import it on your other device.";
-    dlg.text.value = JSON.stringify({daybook:1, exported:new Date().toISOString(), expenses, journal, budgets, poops, pees, todos, habits, cats, recurring}, null, 2);
+    dlg.sub.textContent = "This is everything Daybook knows — goals, journal, expenses, poop log, pee log, to-dos, budgets. Copy it, then Import it on your other device.";
+    dlg.text.value = JSON.stringify({daybook:1, exported:new Date().toISOString(), expenses, journal, budgets, poops, pees, todos, habits, cats, recurring, goals, ifthens, mhabits, reviews}, null, 2);
     dlg.text.readOnly = true;
     dlg.primary.textContent = "Copy to clipboard";
     dlg.download.hidden = inNativeApp;
@@ -3330,12 +3799,26 @@ dlg.primary.onclick = async ()=>{
     const rm = mergeById(recurring, okR);
     if (rm.added){ recurring = rm.list; save("db_recurring",recurring); }
   }
+  if (Array.isArray(data.goals)){
+    const gm = mergeById(goals, data.goals.filter(x=>x && typeof x.id==="string" && typeof x.name==="string"));
+    if (gm.added){ goals = gm.list; save("db_goals",goals); }
+  }
+  if (Array.isArray(data.ifthens)){
+    const im = mergeById(ifthens, data.ifthens.filter(x=>x && typeof x.id==="string"));
+    if (im.added){ ifthens = im.list; save("db_ifthens",ifthens); }
+  }
+  if (data.mhabits && typeof data.mhabits==="object" && !Array.isArray(data.mhabits)){
+    mhabits = {...data.mhabits, ...mhabits}; save("db_mhabits",mhabits);
+  }
+  if (data.reviews && typeof data.reviews==="object" && !Array.isArray(data.reviews)){
+    reviews = {...data.reviews, ...reviews}; save("db_reviews",reviews);
+  }
   if (data.budgets && typeof data.budgets==="object" && !Array.isArray(data.budgets)){
     budgets = {...data.budgets, ...budgets};   // local values win on conflict
     save("db_budgets",budgets);
   }
   save("db_expenses",expenses); save("db_journal",journal);
-  renderSpend(); renderJournal();
+  renderSpend(); renderJournal(); renderGoals();
   const added = e.added+j.added+pAdded+peAdded+tAdded;
   setStatus(`Imported: ${e.added} expense${e.added===1?"":"s"}, ${j.added} journal entr${j.added===1?"y":"ies"}, ${pAdded} poop log${pAdded===1?"":"s"}, ${peAdded} pee log${peAdded===1?"":"s"}, ${tAdded} to-do${tAdded===1?"":"s"} added${added===0?" (everything was already here)":""}.`, true);
 };
@@ -3415,5 +3898,6 @@ renderWeekNav();
 updateJDateLabel();
 renderSpend();
 renderJournal();
-setTab(load("db_tab","spend"));
+renderGoals();
+setTab(load("db_tab","journal"));
 </script>
