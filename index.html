@@ -844,7 +844,7 @@ svg circle[data-cat]{cursor:pointer}
         <div class="remrow"><label for="rm-habit">Daily habit<small>Do today's habit, or the bad-day version</small></label><input type="time" id="rm-habit"></div>
         <div class="remrow"><label for="rm-review">Sunday review<small>Every Sunday</small></label><input type="time" id="rm-review"></div>
         <div class="remrow"><label for="rm-month">Month-end check<small>Last day of each month: hit rate, reward, next habit</small></label><input type="time" id="rm-month"></div>
-        <div class="remrow"><label>New quarter<small>1 Jan, Apr, Jul, Oct: write if-then plans</small></label><span class="count">9:00 AM</span></div>
+        <div class="remrow"><label for="rm-quarter">New quarter<small>1 Jan, Apr, Jul, Oct: write if-then plans</small></label><input type="time" id="rm-quarter"></div>
         <div class="actions" style="display:flex; justify-content:flex-end; margin-top:10px"><button class="btn" id="rm-ics" type="button">Add to Calendar</button></div>
         <div class="count" id="rm-status" style="text-align:right; margin-top:6px"></div>
       </div>
@@ -2857,7 +2857,7 @@ $("#rv-next").onclick = ()=>{ rvWeek.setDate(rvWeek.getDate()+7); renderSundayRe
    A static web app can't schedule notifications on a phone by itself (that needs a push server),
    so the Calendar does the notifying.
 ===================================================== */
-let remTimes = load("db_remtimes", {habit:"21:00", review:"20:00", month:"21:00"});
+let remTimes = {habit:"21:00", review:"20:00", month:"21:00", quarter:"09:00", ...load("db_remtimes", {})};
 let nudgeHidden = load("db_nudgehide", {});   // {"<nudge key>": true} — dismissed for that day/week only
 function dismissNudge(k){ nudgeHidden = Object.fromEntries([...Object.keys(nudgeHidden).slice(-30), k].map(x=>[x,true])); save("db_nudgehide", nudgeHidden); renderNudges(); }
 function buildNudges(){
@@ -2921,7 +2921,7 @@ function renderNudges(){
 }
 
 /* --- calendar file --- */
-["habit","review","month"].forEach(k=>{
+["habit","review","month","quarter"].forEach(k=>{
   const el = $("#rm-"+k);
   el.value = remTimes[k];
   el.onchange = ()=>{ if (el.value){ remTimes[k] = el.value; save("db_remtimes", remTimes); } };
@@ -2951,7 +2951,7 @@ function buildIcs(){
       `15 minutes. For each goal: what worked, what got in the way, next week's if-then.\n\nYour goals:\n${goalLines}`),
     ...ev("month", dt(firstMonthEnd, remTimes.month), `FREQ=MONTHLY;BYMONTHDAY=-1;UNTIL=${until}`, "Daybook: month-end check",
       "Check your hit rate on Review, give yourself the reward if you earned it, and pick next month's habit on Goals."),
-    ...ev("quarter", dt(yearStart > start ? yearStart : new Date(start.getFullYear(), Math.floor(start.getMonth()/3)*3+3, 1), "09:00"), `FREQ=MONTHLY;INTERVAL=3;BYMONTHDAY=1;UNTIL=${until}`, "Daybook: new quarter",
+    ...ev("quarter", dt(yearStart > start ? yearStart : new Date(start.getFullYear(), Math.floor(start.getMonth()/3)*3+3, 1), remTimes.quarter), `FREQ=MONTHLY;INTERVAL=3;BYMONTHDAY=1;UNTIL=${until}`, "Daybook: new quarter",
       "Imagine the quarter has failed. What went wrong? Write if-then plans on the Goals tab, and update each goal's status."),
     "END:VCALENDAR"];
   return lines.map(icsFold).join("\r\n") + "\r\n";
