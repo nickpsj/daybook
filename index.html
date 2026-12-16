@@ -648,6 +648,36 @@ svg circle[data-cat]{cursor:pointer}
 .jgoalbox{margin:2px 0 14px}
 .mhline{font-size:13px; color:var(--ink-2); margin:-2px 0 8px; line-height:1.45}
 .mhwarn{font-size:12.5px; color:var(--bad); margin:6px 0 0}
+.wkdots{display:flex; gap:4px; margin:8px 0 10px; max-width:320px}
+.wd{flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; font-size:10.5px; color:var(--ink-3)}
+.wd i{width:16px; height:16px; border-radius:50%; border:1.5px solid var(--hairline); box-sizing:border-box}
+.wd.st-full i{background:var(--mood-5); border-color:var(--mood-5)}
+.wd.st-micro i{background:var(--cat-3); border-color:var(--cat-3)}
+.wd.st-missed i{background:var(--mood-1); border-color:var(--mood-1)}
+.wd.st-unlogged i{border-style:dashed; border-color:var(--mood-1)}
+.wd.st-future i, .wd.st-none i{opacity:.5}
+.wd.today{color:var(--ink); font-weight:700}
+.wd.today i{outline:2px solid var(--accent); outline-offset:1px}
+.qhabit{font-size:13.5px; color:var(--ink-2); line-height:1.45}
+.qhabit .gdot{display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px; vertical-align:1px}
+.qwarn{font-size:13px; color:var(--bad); background:color-mix(in srgb, var(--bad) 9%, transparent); border-radius:8px; padding:7px 10px; margin:0 0 8px; line-height:1.4}
+.qplan{font-size:13px; color:var(--ink-2); background:var(--surface-2); border-radius:8px; padding:7px 10px; margin-top:8px; line-height:1.4}
+.qplan b{color:var(--ink)}
+.qfocus{font-size:13px; color:var(--ink-2); background:var(--surface-2); border-left:3px solid var(--accent); border-radius:6px; padding:7px 10px; margin:0 0 12px; line-height:1.4}
+.qfocus b{display:block; font-size:11.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--ink-3)}
+.qfocus b{color:var(--ink)}
+.quick .chips{margin-top:4px}
+.rvq3{display:flex; flex-direction:column; gap:12px; margin-top:6px}
+.rvq3 .qn{font-size:12px; font-weight:700; color:var(--ink-3); text-transform:uppercase; letter-spacing:.04em; margin-bottom:4px}
+.rvq3 .auto{font-size:13.5px; line-height:1.5; color:var(--ink)}
+.rvq3 .auto small{display:block; color:var(--ink-3); font-size:12.5px}
+.rvq3 input, .rvgoal input{margin-top:6px; width:100%; min-width:0; background:var(--ground); border:1px solid var(--hairline); border-radius:8px; padding:9px 11px}
+.rvq3 input:focus, .rvgoal input:focus{outline:2px solid var(--accent); outline-offset:-1px}
+.rvq3 .auto div + div{margin-top:6px}
+.mcall{background:var(--surface-2); border-radius:8px; padding:10px 12px; margin:0 0 12px; font-size:13px; line-height:1.45; color:var(--ink-2)}
+.mcall b{color:var(--ink); display:block; font-size:14px}
+.mcall .acts{display:flex; gap:8px; margin-top:8px; flex-wrap:wrap}
+.mcall .acts .btn{flex:1; min-width:88px}
 .gprow{display:flex; gap:12px; align-items:center; padding:10px 0; border-top:1px solid var(--hairline); font-size:13.5px}
 .gprow:first-child{border-top:none}
 .gprow .nm{flex:1; min-width:0; font-weight:500}
@@ -853,7 +883,7 @@ input[type=checkbox], input[type=radio]{accent-color:var(--accent)}
       <div class="glist" id="g-list"></div>
       <div class="gform" id="g-form" hidden>
         <div class="field"><label for="g-name">Goal</label><input id="g-name" type="text" maxlength="80" placeholder="e.g. Support my kid through Primary 1"></div>
-        <div><div class="jlabel">How hard is it?</div><div class="chips" id="g-diff"></div></div>
+        <div><div class="jlabel">How hard is it?</div><div class="chips" id="g-diff"></div><div class="count" style="margin-top:6px">Aim for a mix: an easy win, a hard one, and one that feels impossible.</div></div>
         <div class="field"><label for="g-why">Why it matters</label><input id="g-why" type="text" maxlength="120" placeholder="The real reason"></div>
         <div class="field"><label for="g-feel">How it'll feel</label><input id="g-feel" type="text" maxlength="80" placeholder="Calm, proud, in control…"></div>
         <div class="actions"><button class="btn ghost" id="g-cancel" type="button">Cancel</button><button class="btn" id="g-save" type="button">Save goal</button></div>
@@ -922,10 +952,19 @@ input[type=checkbox], input[type=radio]{accent-color:var(--accent)}
   <main id="view-journal" class="stack" hidden>
     <div class="nudges" id="j-nudges"></div>
     <section class="card quick" id="q-card" aria-label="Quick check-in">
+      <div class="qfocus" id="q-focus" hidden></div>
       <div id="q-form">
         <div class="qh"><h3>Today in a minute</h3><span class="hint" id="q-date"></span></div>
         <div class="qrow"><div class="jlabel">Mood</div><div class="moods" id="q-moods" role="group" aria-label="Mood"></div></div>
-        <div class="qrow" id="q-mhrow" hidden><div class="jlabel" id="q-mhlabel">Habit</div><div class="moods" id="q-mh" role="group" aria-label="Habit"></div></div>
+        <div class="qrow" id="q-mhrow" hidden>
+          <div class="jlabel" id="q-mhlabel">Habit</div>
+          <div class="qhabit" id="q-mhtext"></div>
+          <div class="wkdots" id="q-wk" aria-label="This week"></div>
+          <div class="qwarn" id="q-warn" hidden></div>
+          <div class="moods" id="q-mh" role="group" aria-label="Habit"></div>
+          <div class="qplan" id="q-plan" hidden></div>
+        </div>
+        <div class="qrow" id="q-grow" hidden><div class="jlabel">Moved a goal forward today?</div><div class="chips" id="q-goals" role="group" aria-label="Goals"></div></div>
         <div class="qrow"><div class="jlabel">One line about today</div><input class="qline" id="q-line" type="text" maxlength="160" placeholder="A win, a hard part, anything"></div>
         <div class="qact"><span class="count" id="q-hint">That's it for today. Write more below if you want.</span><button class="btn" id="q-save" type="button">Done</button></div>
       </div>
@@ -2617,7 +2656,9 @@ function renderJournal(){ if (typeof renderHeader==="function") renderHeader(); 
 ===================================================== */
 const GOAL_COLORS = ["--cat-1","--cat-2","--cat-3","--cat-5","--cat-8","--cat-6","--cat-7","--cat-4"];
 const MAX_GOALS = 5;
-const DIFFS = [{id:"easy",label:"Easy"},{id:"medium",label:"Medium"},{id:"hard",label:"Hard"}];
+// the video's mix: some easy wins, some hard, and one that feels impossible
+const DIFFS = [{id:"easy",label:"Easy"},{id:"hard",label:"Hard"},{id:"impossible",label:"Impossible"}];
+const diffOf = id => DIFFS.find(d=>d.id===id) || (id==="medium" ? {id, label:"Medium"} : null);
 const GSTATUS = [
   {id:"on",   label:"On track",  cls:"st-on"},
   {id:"risk", label:"At risk",   cls:"st-risk"},
@@ -2639,7 +2680,7 @@ function nextGoalColor(){
 function goalYear(){ const n = new Date(); return n.getMonth()===11 ? n.getFullYear()+1 : n.getFullYear(); }
 
 /* --- goal cards --- */
-let gEditing = null, gFormOpen = false, gDiff = "medium";
+let gEditing = null, gFormOpen = false, gDiff = "hard";
 function renderGoalDiff(){
   $("#g-diff").innerHTML = DIFFS.map(d=>`<button class="chip" type="button" data-d="${d.id}" aria-pressed="${d.id===gDiff}">${d.label}</button>`).join("");
   $("#g-diff").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{ gDiff=b.dataset.d; renderGoalDiff(); });
@@ -2648,7 +2689,7 @@ function openGoalForm(id){
   gEditing = id || null; gFormOpen = true;
   const g = id ? goalById(id) : null;
   $("#g-name").value = g?.name || ""; $("#g-why").value = g?.why || ""; $("#g-feel").value = g?.feel || "";
-  gDiff = g?.diff || "medium"; renderGoalDiff();
+  gDiff = g?.diff || "hard"; renderGoalDiff();
   $("#g-save").textContent = g ? "Save changes" : "Save goal";
   renderGoalList();
   $("#g-name").focus();
@@ -2674,7 +2715,7 @@ function renderGoalList(){
   $("#g-count").textContent = act.length ? `${act.length} of ${MAX_GOALS}` : "";
   $("#g-intro").hidden = act.length >= 3 && !gFormOpen;
   $("#g-list").innerHTML = act.map(g=>{
-    const diff = DIFFS.find(d=>d.id===g.diff);
+    const diff = diffOf(g.diff);
     const st = GSTATUS.find(x=>x.id===g.status) || GSTATUS[0];
     return `<div class="goal">
       <span class="gdot" style="background:var(${g.v})"></span>
@@ -2789,12 +2830,10 @@ function renderGoalBox(){
     $("#j-mhline").innerHTML = `${g?`<b>${esc(g.name)}</b> · `:""}Full: ${esc(m.full)}${m.micro?` · Bad day: ${esc(m.micro)}`:""}`;
     $("#j-mh").innerHTML = MH.map(x=>`<button class="mood" type="button" data-mh="${x.id}" aria-pressed="${x.id===selMH}" style="--c:var(${x.v})"><span class="dot"></span>${x.label}</button>`).join("");
     $("#j-mh").querySelectorAll("[data-mh]").forEach(b=>b.onclick=()=>{ selMH = b.dataset.mh===selMH ? "" : b.dataset.mh; renderGoalBox(); });
-    const prev = parseIso(date); prev.setDate(prev.getDate()-1);
-    const prevIso = isoDate(prev);
-    const missedYesterday = journal.some(e=>e.date===prevIso && e.mh==="missed") && !journal.some(e=>e.date===prevIso && (e.mh==="full"||e.mh==="micro"));
     const warn = $("#j-mhwarn");
-    warn.hidden = !(missedYesterday && selMH!=="full" && selMH!=="micro");
-    warn.textContent = selMH==="missed" ? "That's two misses in a row. Tomorrow, just do the bad-day version." : `You missed yesterday. Don't miss twice: even "${m.micro || "the tiny version"}" counts.`;
+    const plan = habitPlan(date);
+    warn.hidden = !(missedYesterday(date) && selMH!=="full" && selMH!=="micro");
+    warn.textContent = (selMH==="missed" ? "That's two misses in a row. Tomorrow, just do the bad-day version." : `You missed yesterday. Don't miss twice: even "${m.micro || "the tiny version"}" counts.`) + (plan ? ` Your plan: if ${plan.ifx}, then ${plan.then}.` : "");
   }
   $("#j-gtagbox").hidden = !act.length;
   // keep tags on removed goals visible while editing an old entry
@@ -2810,6 +2849,60 @@ function entryGoalChips(e){
   (e.goals||[]).forEach(id=>{ const g = goalById(id); if (g) out.push(`<span class="habitchip"><span class="dot" style="background:var(${g.v})"></span>${esc(g.name)}</span>`); });
   return out.join("");
 }
+
+/* --- goal sync helpers: the week's habit dots, never miss twice, if–then plans, this week's change --- */
+function weekDays(dateIso){
+  const mon = mondayOf(parseIso(dateIso)), today = todayIso();
+  return [...Array(7)].map((_,i)=>{
+    const d = new Date(mon); d.setDate(d.getDate()+i);
+    const iso = isoDate(d), mm = mhFor(iso);
+    const st = iso > today ? "future" : (!mm || (mm.since && iso < mm.since)) ? "none" : (mhDayStatus(iso) || "unlogged");
+    return {iso, st, today: iso===today, dow:"MTWTFSS"[i]};
+  });
+}
+function weekDotsHtml(dateIso, todayPick){
+  return `<div class="wkdots">${weekDays(dateIso).map(d=>{
+    const st = d.today && todayPick ? todayPick : (d.today && d.st==="unlogged" ? "future" : d.st);
+    return `<span class="wd st-${st}${d.today?" today":""}" title="${dayLabel(d.iso)}"><i></i>${d.dow}</span>`;
+  }).join("")}</div>`;
+}
+function weekHabitCount(dateIso){
+  const ds = weekDays(dateIso).filter(d=>d.st!=="future" && d.st!=="none");
+  return {done: ds.filter(d=>d.st==="full"||d.st==="micro").length, full: ds.filter(d=>d.st==="full").length, micro: ds.filter(d=>d.st==="micro").length, days: ds.length};
+}
+function missedYesterday(dateIso){
+  const y = parseIso(dateIso); y.setDate(y.getDate()-1);
+  const yIso = isoDate(y), m = mhFor(yIso);
+  if (!m || (m.since && yIso < m.since)) return false;
+  const st = mhDayStatus(yIso);
+  if (st==="missed") return true;
+  // an unlogged day counts as missed once the habit is in use
+  return !st && journal.some(e=>e.date<yIso && e.mh);
+}
+function habitPlan(dateIso){
+  const m = mhFor(dateIso), q = quarterOf(parseIso(dateIso));
+  const list = ifthens.filter(x=>x.q===q);
+  return list.find(x=>m?.goal && x.goal===m.goal) || list.find(x=>!x.goal) || null;
+}
+function weekFocus(dateIso){
+  // "what needs to change" from last Sunday's review, carried into this week's journal
+  const last = isoDate(new Date(mondayOf(parseIso(dateIso)).getTime() - 7*86400000));
+  const cur = isoDate(mondayOf(parseIso(dateIso)));
+  // on Sunday, once this week's review is saved, its answer already applies to the week ahead
+  if (parseIso(dateIso).getDay()===0 && reviews[cur]?.change) return reviews[cur].change;
+  return reviews[last]?.change || "";
+}
+function missRuns(mondayIso){
+  // runs of 2+ days in a row that were missed or not logged
+  const runs = []; let cur = [];
+  weekDays(mondayIso).forEach(d=>{
+    if ((d.st==="missed" || d.st==="unlogged") && !d.today) cur.push(d.iso);
+    else { if (cur.length>=2) runs.push(cur); cur = []; }
+  });
+  if (cur.length>=2) runs.push(cur);
+  return runs;
+}
+const runLabel = r => `${dayLabel(r[0]).split(",")[0]} to ${dayLabel(r[r.length-1]).split(",")[0]} (${r.length} days)`;
 
 /* --- review: monthly goal progress --- */
 let gpMonth = new Date(); gpMonth.setDate(1);
@@ -2857,6 +2950,7 @@ function renderGoalProgress(){
         <div><div class="k">Micro</div><div class="v">${s.micro}</div></div>
         <div><div class="k">Missed</div><div class="v">${s.missed + s.unlogged}</div></div>
       </div>
+      ${monthCallHtml(mk, m, s)}
       <div class="count" style="margin-bottom:10px">${s.elapsed ? `Current streak ${s.streak} day${s.streak===1?"":"s"}, best ${s.best}. ${s.unlogged?`${s.unlogged} day${s.unlogged===1?"":"s"} not logged count as missed.`:""}` : "This month hasn't started yet."}</div>`;
   } else {
     html += `<div class="count" style="padding:6px 0 10px">No monthly habit set for this month. Set one on the Goals tab.</div>`;
@@ -2877,14 +2971,57 @@ function renderGoalProgress(){
     html += `<div class="count">Add your goals on the Goals tab to see progress here.</div>`;
   }
   el.innerHTML = html;
+  el.querySelectorAll("[data-call]").forEach(b=>b.onclick=()=>monthCall(mk, b.dataset.call));
+}
+function monthCallHtml(mk, m, s){
+  const [y,mo] = mk.split("-").map(Number);
+  const dim = new Date(y, mo, 0).getDate(), now = new Date();
+  const nk = monthKey(new Date(y, mo, 1));
+  const isCur = mk===monthKey(now), past = mk < monthKey(now);
+  const reward = m.reward ? (s.rate>=80 ? ` You hit ${s.rate}%, so you've earned your reward: ${esc(m.reward)}.` : ` Reward (${esc(m.reward)}) needs 80%; you're at ${s.rate}%.`) : "";
+  if (m.call){
+    const lbl = {keep:"Keep", adjust:"Adjust", replace:"Replace"}[m.call];
+    const nm = mhabits[nk];
+    return `<div class="mcall"><b>Month-end call: ${lbl} ✓</b>${nm?`Next month: ${esc(nm.full)}`:"Next month's habit isn't set yet."}</div>`;
+  }
+  if (!(past || (isCur && now.getDate() >= dim-2)) || !s.elapsed) return "";
+  return `<div class="mcall"><b>Month-end call</b>Hit rate ${s.rate}%.${reward} Keep this habit, adjust it, or replace it for next month?
+    <div class="acts"><button class="btn" type="button" data-call="keep">Keep</button><button class="btn ghost" type="button" data-call="adjust">Adjust</button><button class="btn ghost" type="button" data-call="replace">Replace</button></div></div>`;
+}
+function monthCall(mk, call){
+  const m = mhabits[mk]; if (!m) return;
+  const [y,mo] = mk.split("-").map(Number);
+  const next = new Date(y, mo, 1), nk = monthKey(next);
+  m.call = call;
+  if ((call==="keep" || call==="adjust") && !mhabits[nk]) mhabits[nk] = {goal:m.goal, full:m.full, micro:m.micro, reward:m.reward, since:""};
+  save("db_mhabits", mhabits);
+  if (call==="keep"){ toast(`Kept for ${MONTHS_LONG[next.getMonth()]} ✓`); renderGoalProgress(); renderNudges(); renderQuick(); return; }
+  mhMonth = next; loadMonthHabitForm(); mhEditing = true;
+  setTab("goals"); renderGoals();
+  setTimeout(()=>{ const el = $(call==="adjust" ? "#mh-full" : "#mh-goals"); el && el.scrollIntoView({behavior:"smooth", block:"center"}); }, 50);
+  renderGoalProgress();
 }
 $("#gp-prev").onclick = ()=>{ gpMonth = new Date(gpMonth.getFullYear(), gpMonth.getMonth()-1, 1); renderGoalProgress(); };
 $("#gp-next").onclick = ()=>{ gpMonth = new Date(gpMonth.getFullYear(), gpMonth.getMonth()+1, 1); renderGoalProgress(); };
 
-/* --- review: Sunday review (journal + goals, per week) --- */
+/* --- review: Sunday review, the video's 3 questions + a quick goal check --- */
 let rvWeek = mondayOf(new Date());
 let rvOpen = false, rvStep = 0;
-const rvDraft = {};   // week -> {goalId: {worked, derailed, next}} while stepping through
+const rvDraft = {};   // week -> {why, change, notes:{goalId}} while stepping through
+function reviewCommitted(wk){
+  const parts = [];
+  const m = mhFor(wk) || mhFor(isoDate(new Date(parseIso(wk).getTime()+6*86400000)));
+  if (m){
+    const g = goalById(m.goal), c = weekHabitCount(wk);
+    parts.push({t:`${m.full}${m.micro?` (bad day: ${m.micro})`:""}${g?` for ${g.name}`:""}`, sub:`Done ${c.done} of ${c.days} days: ${c.full} full, ${c.micro} micro`});
+  }
+  const q = quarterOf(parseIso(wk));
+  ifthens.filter(x=>x.q===q).slice(0,3).forEach(x=>parts.push({t:`If ${x.ifx}, then I'll ${x.then}.`, sub:""}));
+  return parts;
+}
+function oldReviewHtml(r, act){
+  return act.filter(g=>r[g.id]).map(g=>{ const a=r[g.id]; return `<div><b>${esc(g.name)}</b>${a.worked?`<br>Worked: ${esc(a.worked)}`:""}${a.derailed?`<br>In the way: ${esc(a.derailed)}`:""}${a.next?`<br>Next: ${esc(a.next)}`:""}</div>`; }).join("");
+}
 function renderSundayReview(){
   const wk = isoDate(rvWeek);
   const end = new Date(rvWeek); end.setDate(end.getDate()+6);
@@ -2895,81 +3032,99 @@ function renderSundayReview(){
   const inWeek = journal.filter(e=>e.date>=wk && e.date<=endIso).sort((a,b)=>a.date<b.date?-1:1);
   const moods = inWeek.filter(e=>e.mood).map(e=>e.mood);
   const avgM = moods.length ? moods.reduce((a,b)=>a+b,0)/moods.length : 0;
-  const hab = {full:0, micro:0, missed:0};
-  for (let i=0;i<7;i++){ const d=new Date(rvWeek); d.setDate(d.getDate()+i); const st=mhDayStatus(isoDate(d)); if (st) hab[st]++; }
-  let html = `<div class="count" style="margin:4px 0 6px">${inWeek.length} entr${inWeek.length===1?"y":"ies"}${avgM?` · mood ${moodByN(Math.round(avgM))?.label||avgM.toFixed(1)}`:""}${(hab.full+hab.micro+hab.missed)?` · habit ${hab.full+hab.micro} of 7 days (${hab.full} full, ${hab.micro} micro)`:""}</div>`;
+  const hasHabit = !!(mhFor(wk) || mhFor(endIso));
+  let html = `<div class="count" style="margin:4px 0 0">${inWeek.length} entr${inWeek.length===1?"y":"ies"}${avgM?` · mood ${moodByN(Math.round(avgM))?.label||avgM.toFixed(1)}`:""}</div>${hasHabit?weekDotsHtml(wk):""}`;
   if (!act.length){ el.innerHTML = html + `<div class="count" style="padding:6px 0">Add your goals on the Goals tab, then tag journal entries with them. Every Sunday, this card puts each goal next to what you wrote about it that week.</div>`; return; }
   const r = reviews[wk] || {};
-  const done = act.some(g=>r[g.id]);
-  if (!rvDraft[wk]) rvDraft[wk] = JSON.parse(JSON.stringify(r));
+  const done = r.v ? true : act.some(g=>r[g.id]);
+  if (!rvDraft[wk]) rvDraft[wk] = r.v ? {why:r.why||"", change:r.change||"", notes:{...(r.notes||{})}} : {why:"", change:"", notes:{}};
   const draft = rvDraft[wk];
+  const runs = missRuns(wk);
+  const committed = reviewCommitted(wk);
 
   if (!rvOpen){
     const thisWeek = wk === isoDate(mondayOf(new Date()));
     const sunday = new Date().getDay() === 0;
     const title = done ? "Review done ✓" : thisWeek ? (sunday ? "Review due today" : "Due Sunday") : "Not done";
-    const sub = done ? `${act.filter(g=>r[g.id]).length} of ${act.length} goals reviewed` : "About 5 minutes, one goal at a time.";
+    const sub = done ? (r.v ? "3 questions and a goal check" : `${act.filter(g=>r[g.id]).length} of ${act.length} goals reviewed`) : "About 5 minutes: 3 questions, then a quick goal check.";
     html += `<div class="rvsum"><div class="t"><b>${title}</b>${sub}</div><button class="btn${done?" ghost":""}" id="rv-start" type="button">${done?"Edit":"Start"}</button></div>`;
-    if (done) html += `<div class="rvdone">${act.filter(g=>r[g.id]).map(g=>{ const a=r[g.id]; return `<div><b>${esc(g.name)}</b>${a.worked?`<br>Worked: ${esc(a.worked)}`:""}${a.derailed?`<br>In the way: ${esc(a.derailed)}`:""}${a.next?`<br>Next: ${esc(a.next)}`:""}</div>`; }).join("")}</div>`;
+    if (done && r.v){
+      const notes = act.filter(g=>r.notes?.[g.id]).map(g=>`<div><b>${esc(g.name)}</b> ${esc(r.notes[g.id])}</div>`).join("");
+      html += `<div class="rvdone">
+        ${r.committed?`<div><b>Committed to</b>${esc(r.committed)}</div>`:""}
+        <div><b>Missed twice</b>${esc(r.missed || "No")}${r.why?`<br>Why: ${esc(r.why)}`:""}</div>
+        ${r.change?`<div><b>What changes</b>${esc(r.change)}</div>`:""}
+        ${notes}</div>`;
+    } else if (done) html += `<div class="rvdone">${oldReviewHtml(r, act)}</div>`;
     el.innerHTML = html;
     $("#rv-start").onclick = ()=>{ rvOpen = true; rvStep = 0; renderSundayReview(); };
     return;
   }
 
-  rvStep = Math.min(rvStep, act.length-1);
-  const g = act[rvStep];
-  const tagged = inWeek.filter(e=>(e.goals||[]).includes(g.id));
-  const st = GSTATUS.find(x=>x.id===g.status) || GSTATUS[0];
-  const a = draft[g.id] || {};
   const lastWk = isoDate(new Date(rvWeek.getTime() - 7*86400000));
-  const sugg = {
-    worked: tagged.map(e=>e.win).filter(Boolean)[0] || "",
-    derailed: tagged.map(e=>e.challenge).filter(Boolean)[0] || "",
-    next: reviews[lastWk]?.[g.id]?.next || "",
-  };
-  const ph = k => sugg[k] ? ` data-sugg="${esc(sugg[k])}" placeholder="Tap to use: ${esc(sugg[k])}"` : "";
-  const snippet = e => [e.win&&`Win: ${e.win}`, e.challenge&&`Hard: ${e.challenge}`, textWithoutChain(e)].filter(Boolean).join(" · ");
-  html += `<div class="rvgoal" style="border-top:none; padding-top:6px">
-      <h4><span class="dot" style="background:var(${g.v})"></span>${esc(g.name)}<button type="button" class="gpill cyc ${st.cls}" id="rv-status" style="margin-left:0">${st.label} ▾</button></h4>
-      <div class="rvstats">${tagged.length} journal entr${tagged.length===1?"y":"ies"} about this goal</div>
-      <div class="rvnotes">${tagged.length ? tagged.map(e=>`<div><span class="d">${dayLabel(e.date)}</span>${esc((snippet(e)||"(no notes)").slice(0,220))}</div>`).join("") : `<span class="none">Nothing tagged this week.</span>`}</div>
-      <div class="rvq">
-        <div class="field"><label>What worked</label><input type="text" maxlength="140" data-k="worked" value="${esc(a.worked||"")}"${ph("worked")}></div>
-        <div class="field"><label>What got in the way</label><input type="text" maxlength="140" data-k="derailed" value="${esc(a.derailed||"")}"${ph("derailed")}></div>
-        <div class="field"><label>Next week: if…, then I'll…</label><input type="text" maxlength="140" data-k="next" value="${esc(a.next||"")}"${ph("next")}></div>
-      </div>
-    </div>
-    <div class="rvnav"><span class="count">Goal ${rvStep+1} of ${act.length}</span>
+  const challenge = inWeek.map(e=>e.challenge).filter(Boolean)[0] || "";
+  const plan = habitPlan(wk);
+  const lastChange = reviews[lastWk]?.change || reviews[lastWk] && Object.values(reviews[lastWk]).find(a=>a && a.next)?.next || "";
+  const sugg = {why: challenge, change: plan ? `If ${plan.ifx}, then I'll ${plan.then}` : lastChange};
+  const ph = (k, base) => sugg[k] ? ` data-sugg="${esc(sugg[k])}" placeholder="Tap to use: ${esc(sugg[k])}"` : ` placeholder="${base}"`;
+
+  if (rvStep===0){
+    html += `<div class="rvq3">
+      <div><div class="qn">1 · What did I commit to?</div>
+        <div class="auto">${committed.length ? committed.map(c=>`<div>${esc(c.t)}${c.sub?`<small>${esc(c.sub)}</small>`:""}</div>`).join("") : `<small>No habit or if–then plan set for this week. Set them on the Goals tab.</small>`}</div></div>
+      <div><div class="qn">2 · What did I miss twice?</div>
+        <div class="auto">${runs.length ? runs.map(runLabel).map(esc).join("<br>") : hasHabit ? "Nothing. You never missed twice ✓" : "<small>No habit this week.</small>"}</div>
+        ${runs.length ? `<input type="text" maxlength="140" data-k="why" value="${esc(draft.why)}"${ph("why","What got in the way?")}>` : ""}</div>
+      <div><div class="qn">3 · What needs to change?</div>
+        <input type="text" maxlength="140" data-k="change" value="${esc(draft.change)}"${ph("change","One change for next week")}>
+        <div class="count" style="margin-top:4px">This shows on your Journal all next week.</div></div>
+    </div>`;
+  } else {
+    html += act.map(g=>{
+      const tagged = inWeek.filter(e=>(e.goals||[]).includes(g.id));
+      const st = GSTATUS.find(x=>x.id===g.status) || GSTATUS[0];
+      const snippet = e => [e.win&&`Win: ${e.win}`, e.challenge&&`Hard: ${e.challenge}`, e.qline || textWithoutChain(e)].filter(Boolean).join(" · ");
+      const shown = tagged.filter(e=>snippet(e)).slice(-2);
+      return `<div class="rvgoal">
+        <h4><span class="dot" style="background:var(${g.v})"></span>${esc(g.name)}<button type="button" class="gpill cyc ${st.cls}" data-rvst="${g.id}" style="margin-left:0">${st.label} ▾</button></h4>
+        <div class="rvstats">${tagged.length} journal entr${tagged.length===1?"y":"ies"} this week</div>
+        ${shown.length ? `<div class="rvnotes">${shown.map(e=>`<div><span class="d">${dayLabel(e.date)}</span>${esc((snippet(e)||"(no notes)").slice(0,160))}</div>`).join("")}</div>` : ""}
+        <input type="text" maxlength="120" data-note="${g.id}" value="${esc(draft.notes[g.id]||"")}" placeholder="One line on this goal (optional)">
+      </div>`;
+    }).join("");
+  }
+  html += `<div class="rvnav"><span class="count">Step ${rvStep+1} of 2${rvStep===1?" · goal check":""}</span>
       <button class="btn ghost" id="rv-back" type="button">${rvStep===0?"Cancel":"Back"}</button>
-      <button class="btn" id="rv-fwd" type="button">${rvStep===act.length-1?"Save review":"Next"}</button></div>`;
+      <button class="btn" id="rv-fwd" type="button">${rvStep===1?"Save review":"Next"}</button></div>`;
   el.innerHTML = html;
   el.querySelectorAll("input[data-k]").forEach(i=>{
-    const sync = ()=>{ draft[g.id] = draft[g.id] || {}; draft[g.id][i.dataset.k] = i.value; };
+    const sync = ()=>{ draft[i.dataset.k] = i.value; };
     i.addEventListener("input", sync);
     if (i.dataset.sugg) i.addEventListener("focus", ()=>{ if (!i.value){ i.value = i.dataset.sugg; i.select(); sync(); } });
   });
-  $("#rv-status").onclick = ()=>{
+  el.querySelectorAll("input[data-note]").forEach(i=>i.addEventListener("input", ()=>{ draft.notes[i.dataset.note] = i.value; }));
+  el.querySelectorAll("[data-rvst]").forEach(b=>b.onclick=()=>{
+    const g = goalById(b.dataset.rvst); if (!g) return;
     const k = GSTATUS.findIndex(x=>x.id===(g.status||"on"));
     g.status = GSTATUS[(k+1) % GSTATUS.length].id; save("db_goals",goals); renderSundayReview(); renderGoalProgress(); renderGoalList();
-  };
+  });
   $("#rv-back").onclick = ()=>{
     if (rvStep===0){ rvOpen = false; delete rvDraft[wk]; }
     else rvStep--;
     renderSundayReview();
   };
   $("#rv-fwd").onclick = ()=>{
-    if (rvStep < act.length-1){ rvStep++; renderSundayReview(); return; }
-    const out = {};
-    act.forEach(x=>{
-      const o = {};
-      Object.entries(draft[x.id]||{}).forEach(([k,v])=>{ v = String(v||"").trim(); if (v) o[k] = v; });
-      if (Object.keys(o).length) out[x.id] = o;
-    });
-    if (Object.keys(out).length) reviews[wk] = out; else delete reviews[wk];
+    if (rvStep===0){ rvStep = 1; renderSundayReview(); return; }
+    const notes = {};
+    Object.entries(draft.notes).forEach(([k,v])=>{ v = String(v||"").trim(); if (v) notes[k] = v; });
+    reviews[wk] = {v:2,
+      committed: committed.length ? committed[0].t + (committed[0].sub ? ` (${committed[0].sub.toLowerCase()})` : "") : "",
+      missed: runs.map(runLabel).join(", "),
+      why: String(draft.why||"").trim(), change: String(draft.change||"").trim(), notes};
     save("db_reviews",reviews);
     delete rvDraft[wk];
     rvOpen = false; rvStep = 0;
-    renderSundayReview(); renderNudges(); toast("Review saved ✓");
+    renderSundayReview(); renderNudges(); renderQuick(); toast("Review saved ✓");
   };
 }
 $("#rv-prev").onclick = ()=>{ rvWeek.setDate(rvWeek.getDate()-7); rvOpen = false; rvStep = 0; renderSundayReview(); };
@@ -3006,13 +3161,14 @@ function buildNudges(){
   if (dow===0 || dow===1){
     const wkDate = dow===0 ? mondayOf(now) : (()=>{ const d=new Date(now); d.setDate(d.getDate()-1); return mondayOf(d); })();
     const wk = isoDate(wkDate);
-    if (!reviews[wk]) out.push({k:`review-${wk}`, b:"Time for your Sunday review", t:"About 5 minutes: what worked, what got in the way, and next week's plan.", go:"Review", to:"review", week:wk});
+    if (!reviews[wk]) out.push({k:`review-${wk}`, b:"Time for your Sunday review", t:"About 5 minutes: what you committed to, what you missed twice, and what changes.", go:"Review", to:"review", week:wk});
   }
   // month end: set next month's habit
   const dim = new Date(now.getFullYear(), now.getMonth()+1, 0).getDate();
   const nextM = new Date(now.getFullYear(), now.getMonth()+1, 1);
   if (now.getDate() >= dim-2 && !mhabits[monthKey(nextM)]){
-    out.push({k:`next-${monthKey(nextM)}`, b:`Month end: pick ${MONTHS_LONG[nextM.getMonth()]}'s habit`, t:m?.reward?`Did you earn your reward (${m.reward})? Check your hit rate on Review.`:"Check your hit rate on Review, then set next month.", go:"Goals", to:"goals", month:nextM});
+    if (m && !m.call) out.push({k:`next-${monthKey(nextM)}`, b:"Month end: keep, adjust or replace?", t:m.reward?`Check your hit rate and whether you earned ${m.reward}, then make the call for ${MONTHS_LONG[nextM.getMonth()]}.`:`Check your hit rate, then make the call for ${MONTHS_LONG[nextM.getMonth()]}.`, go:"Review", to:"review", rtab:"month"});
+    else if (!m) out.push({k:`next-${monthKey(nextM)}`, b:`Month end: pick ${MONTHS_LONG[nextM.getMonth()]}'s habit`, t:"One habit for next month, with a bad-day version.", go:"Goals", to:"goals", month:nextM});
   }
   // backup: never, or 30+ days ago, once there's something worth keeping
   const daysSince = lastExport ? Math.round((parseIso(today) - parseIso(lastExport))/86400000) : Infinity;
@@ -3026,7 +3182,7 @@ function renderNudges(){
   const mkHtml = list => list.map((n,i)=>`<div class="nudge${n.warn?" warn":""}"><div class="t"><b>${esc(n.b)}</b>${esc(n.t)}${n.quick?`<div class="acts">${MH.map(x=>`<button class="mood" type="button" data-nq="${x.id}" style="--c:var(${x.v})"><span class="dot"></span>${x.label}</button>`).join("")}</div>`:""}</div>${n.go?`<button class="go" type="button" data-ngo="${i}">${n.go}</button>`:""}<button class="x" type="button" data-nx="${i}" aria-label="Dismiss">×</button></div>`).join("");
   ["#j-nudges","#g-nudges"].forEach(sel=>{
     const el = $(sel); if (!el) return;
-    const list = sel==="#j-nudges" ? all.filter(n=>!n.k.startsWith("log-")).map(n=>({...n, quick:false})) : all;   // the quick card logs the habit on Journal
+    const list = sel==="#j-nudges" ? all.filter(n=>!n.k.startsWith("log-") && !n.k.startsWith("miss-")).map(n=>({...n, quick:false})) : all;   // the quick card logs the habit and shows "don't miss twice" on Journal
     el.innerHTML = mkHtml(list); el.hidden = !list.length;
     el.querySelectorAll("[data-nx]").forEach(b=>b.onclick=()=>dismissNudge(list[+b.dataset.nx].k));
     el.querySelectorAll("[data-nq]").forEach(b=>b.onclick=()=>quickLogHabit(b.dataset.nq));
@@ -3038,7 +3194,8 @@ function renderNudges(){
       setTab(n.to);
       if (n.to==="journal"){ const c=document.querySelector(".composer"); c && c.scrollIntoView({behavior:"smooth", block:"start"}); }
       if (n.to==="goals" && n.b.includes("habit")){ setTimeout(()=>$("#mh-goals").scrollIntoView({behavior:"smooth", block:"center"}), 50); }
-      if (n.to==="review"){ rvTab = "week"; rvOpen = true; rvStep = 0; renderReviewTabs(); renderSundayReview(); }
+      if (n.to==="review" && n.rtab){ rvTab = n.rtab; gpMonth = new Date(); gpMonth.setDate(1); renderReviewTabs(); renderGoalProgress(); }
+      else if (n.to==="review"){ rvTab = "week"; rvOpen = true; rvStep = 0; renderReviewTabs(); renderSundayReview(); }
     });
   });
 }
@@ -3154,11 +3311,18 @@ function goalReportLines(r, entries){
   const wks = Object.keys(reviews).filter(wk=>r.match(wk) || r.match(isoDate(new Date(parseIso(wk).getTime()+6*86400000))));
   if (wks.length){
     lines.push(`Sunday reviews done: ${wks.length}`);
-    wks.sort().forEach(wk=>Object.entries(reviews[wk]).forEach(([gid,a])=>{
-      const g = goalById(gid); if (!g) return;
+    wks.sort().forEach(wk=>{ const rw = reviews[wk];
+      if (rw.v){
+        const bits = [rw.committed&&`committed: ${rw.committed}`, `missed twice: ${rw.missed||"no"}${rw.why?` (${rw.why})`:""}`, rw.change&&`change: ${rw.change}`].filter(Boolean);
+        lines.push(`  ${weekRangeLabel(wk)} — ${bits.join("; ")}`);
+        Object.entries(rw.notes||{}).forEach(([gid,t])=>{ const g = goalById(gid); if (g) lines.push(`    ${g.name}: ${t}`); });
+        return;
+      }
+      Object.entries(rw).forEach(([gid,a])=>{
+      const g = goalById(gid); if (!g || !a || typeof a!=="object") return;
       const bits = [a.worked&&`worked: ${a.worked}`, a.derailed&&`got in the way: ${a.derailed}`, a.next&&`next: ${a.next}`].filter(Boolean);
       if (bits.length) lines.push(`  ${weekRangeLabel(wk)} · ${g.name} — ${bits.join("; ")}`);
-    }));
+    }); });
   } else lines.push("Sunday reviews done: 0");
   return lines;
 }
@@ -3195,17 +3359,22 @@ $("#yr-next").onclick = ()=>{ yrYear++; renderYear(); };
 /* =====================================================
    5-MINUTE DAY — a one-tap quick check-in, folded setup cards, folded insights
 ===================================================== */
-let qMood = 0, qMH = "", qEditing = false;
+let qMood = 0, qMH = "", qEditing = false, qGoals = new Set(), qGoalsInit = false;
 function todayEntry(){ return journal.filter(e=>e.date===todayIso()).sort((a,b)=>b.ts-a.ts)[0]; }
 function renderQuick(){
   const today = todayIso(), e = todayEntry();
   const m = mhFor(today);
   const done = e && e.quick && !qEditing;
+  const focus = weekFocus(today);
+  $("#q-focus").hidden = !focus;
+  if (focus) $("#q-focus").innerHTML = `<b>This week's change</b>${esc(focus)}`;
   $("#q-form").hidden = !!done; $("#q-done").hidden = !done;
   if (done){
     const md = e.mood ? moodByN(e.mood) : null, hx = MH.find(x=>x.id===e.mh);
-    const bits = [md && md.label, hx && `Habit: ${hx.label}`].filter(Boolean).join(" · ");
-    $("#q-donetext").innerHTML = `<b>Done for today</b>${esc(bits)}${e.qline?`<br>${esc(e.qline)}`:""}`;
+    const gs = (e.goals||[]).map(goalById).filter(Boolean).map(g=>g.name);
+    const wk = m ? weekHabitCount(today) : null;
+    const bits = [md && md.label, hx && `Habit: ${hx.label}`, wk && `${wk.done} of ${wk.days} days this week`].filter(Boolean).join(" · ");
+    $("#q-donetext").innerHTML = `<b>Done for today</b>${esc(bits)}${gs.length?`<br>Goals: ${esc(gs.join(", "))}`:""}${e.qline?`<br>${esc(e.qline)}`:""}${m?weekDotsHtml(today):""}`;
     return;
   }
   $("#q-date").textContent = dayLabel(today);
@@ -3213,10 +3382,26 @@ function renderQuick(){
   $("#q-moods").querySelectorAll("[data-qm]").forEach(b=>b.onclick=()=>{ qMood = +b.dataset.qm===qMood ? 0 : +b.dataset.qm; renderQuick(); });
   $("#q-mhrow").hidden = !m;
   if (m){
-    $("#q-mhlabel").textContent = `Habit: ${m.full}${m.micro?` (bad day: ${m.micro})`:""}`;
+    const g = goalById(m.goal);
+    $("#q-mhlabel").textContent = `This month's habit${g?` · ${g.name}`:""}`;
+    $("#q-mhtext").innerHTML = `${g?`<span class="gdot" style="background:var(${g.v})"></span>`:""}<b>${esc(m.full)}</b>${m.micro?` · bad day: ${esc(m.micro)}`:""}`;
+    $("#q-wk").innerHTML = weekDotsHtml(today, qMH);
+    const alarm = missedYesterday(today) && qMH!=="full" && qMH!=="micro";
+    $("#q-warn").hidden = !alarm;
+    if (alarm) $("#q-warn").textContent = qMH==="missed" ? "Two misses in a row. Tomorrow, just do the bad-day version." : `Don't miss twice. You missed yesterday, so even "${m.micro || "the tiny version"}" counts today.`;
     $("#q-mh").innerHTML = MH.map(x=>`<button class="mood" type="button" data-qh="${x.id}" aria-pressed="${x.id===qMH}" style="--c:var(${x.v})"><span class="dot"></span>${x.label}</button>`).join("");
     $("#q-mh").querySelectorAll("[data-qh]").forEach(b=>b.onclick=()=>{ qMH = b.dataset.qh===qMH ? "" : b.dataset.qh; renderQuick(); });
+    const plan = habitPlan(today);
+    const showPlan = plan && (alarm || qMH==="micro" || qMH==="missed");
+    $("#q-plan").hidden = !showPlan;
+    if (showPlan) $("#q-plan").innerHTML = `<b>Your plan:</b> if ${esc(plan.ifx)}, then I'll ${esc(plan.then)}.`;
   }
+  const act = activeGoals();
+  $("#q-grow").hidden = !act.length;
+  if (!qGoalsInit){ qGoals = new Set(e?.goals || []); qGoalsInit = true; }
+  if (m?.goal && (qMH==="full" || qMH==="micro")) qGoals.add(m.goal);
+  $("#q-goals").innerHTML = act.map(g=>`<button class="chip" type="button" data-qg="${g.id}" aria-pressed="${qGoals.has(g.id)}" style="--c:var(${g.v})"><span class="dot"></span>${esc(g.name)}</button>`).join("");
+  $("#q-goals").querySelectorAll("[data-qg]").forEach(b=>b.onclick=()=>{ const id=b.dataset.qg; qGoals.has(id) ? qGoals.delete(id) : qGoals.add(id); renderQuick(); });
 }
 $("#q-save").onclick = ()=>{
   const line = $("#q-line").value.trim();
@@ -3229,7 +3414,8 @@ $("#q-save").onclick = ()=>{
   }
   e.mood = qMood || 0;
   e.mh = qMH || "";
-  if (qMH && m?.goal && !(e.goals||[]).includes(m.goal)) e.goals = [...(e.goals||[]), m.goal];
+  e.goals = [...new Set([...(qEditing ? [] : (e.goals||[])), ...qGoals, ...((qMH==="full"||qMH==="micro") && m?.goal ? [m.goal] : [])])];
+  qGoalsInit = false;
   if (!e.text || e.text===e.qline) e.text = line;
   e.qline = line;
   e.quick = true;
@@ -3240,6 +3426,7 @@ $("#q-save").onclick = ()=>{
 $("#q-edit").onclick = ()=>{
   const e = todayEntry();
   qMood = e?.mood || 0; qMH = e?.mh || ""; $("#q-line").value = e?.qline || "";
+  qGoals = new Set(e?.goals || []); qGoalsInit = true;
   qEditing = true; renderQuick();
 };
 $("#q-line").addEventListener("keydown", ev=>{ if (ev.key==="Enter") $("#q-save").click(); });
