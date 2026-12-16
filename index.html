@@ -3210,6 +3210,7 @@ renderMoreToggle();
    Stored on the day's entry as e.flow = [{t, at?}]. Older entries that typed the chain into the text
    with ">" are read too, so the chips learn from everything already written.
 ===================================================== */
+const FLOW_CHIP_DAYS = 14;
 const cleanStep = t => String(t).replace(/\s+/g," ").replace(/^[\s\-–>]+|[\s!.,~]+$/g,"").trim();
 const stepKey = t => cleanStep(t).toLowerCase();
 function chainParagraph(text){
@@ -3247,8 +3248,8 @@ function learnedSteps(){
   journal.forEach(e=>stepsOf(e).forEach(s=>{
     const t = cleanStep(s.t); if (!t || t.length > 40) return;
     const k = t.toLowerCase(), cur = m.get(k);
-    if (cur){ cur.n++; if (e.ts >= cur.last){ cur.t = t; cur.last = e.ts; } }
-    else m.set(k, {t, n:1, last:e.ts||0});
+    if (cur){ cur.n++; if (e.ts >= cur.last){ cur.t = t; cur.last = e.ts; } if (e.date > cur.lastDate) cur.lastDate = e.date; }
+    else m.set(k, {t, n:1, last:e.ts||0, lastDate:e.date});
   }));
   return [...m.values()].sort((a,b)=>b.n-a.n || b.last-a.last);
 }
@@ -3277,6 +3278,7 @@ function renderFlow(){
   if (!$("#df-flow")) return;
   const e = todayEntry();
   const flow = e?.flow || [];
+  if (!$("#df-hint")) $("#df-chips").insertAdjacentHTML("afterend", `<div class="count" id="df-hint" style="margin:-2px 0 8px"></div>`);
   $("#df-flow").innerHTML = flow.length
     ? flow.map((s,i)=>(i?`<span class="farrow">›</span>`:"") + stepHtml(s,i,true)).join("")
     : `<span class="empty">Tap steps below as your day goes.</span>`;
@@ -3284,10 +3286,15 @@ function renderFlow(){
     e.flow.splice(+b.dataset.fdel, 1); save("db_journal", journal); renderFlow(); renderList();
   });
   const learned = learnedSteps();
+  // chips only for steps used in the last 14 days; older ones drop off but still autocomplete when typed
+  const cut = new Date(); cut.setDate(cut.getDate() - FLOW_CHIP_DAYS);
+  const recent = learned.filter(x=>x.lastDate >= isoDate(cut));
   const starter = ["Wake","Breakfast","Work","Lunch","School run","Exercise","Dinner","Family time","Sleep"];
-  const chips = learned.length >= 6 ? learned.slice(0,18).map(x=>x.t) : [...new Set([...learned.map(x=>x.t), ...starter])].slice(0,18);
+  const chips = learned.length ? recent.slice(0,18).map(x=>x.t) : starter;
   $("#df-chips").innerHTML = chips.map(t=>`<button class="chip" type="button" data-fs="${esc(t)}">+ ${esc(t)}</button>`).join("");
   $("#df-chips").querySelectorAll("[data-fs]").forEach(b=>b.onclick=()=>addStep(b.dataset.fs));
+  const dropped = learned.length - recent.length;
+  $("#df-hint").textContent = dropped > 0 ? `Steps unused for ${FLOW_CHIP_DAYS} days are hidden. Type one to bring it back.` : "";
   $("#df-list").innerHTML = learned.map(x=>`<option value="${esc(x.t)}">`).join("");
 }
 $("#df-add").onclick = ()=>{ addStep($("#df-input").value); $("#df-input").value = ""; };
