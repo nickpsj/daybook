@@ -2731,8 +2731,9 @@ function saveGoal(){
 }
 function renderGoalList(){
   const act = activeGoals();
-  $("#g-title").textContent = `Your ${goalYear()} goals`;
-  $("#g-count").textContent = act.length ? `${act.length} of ${MAX_GOALS}` : "";
+  // no year in the title: the year follows the calendar (December already plans next year)
+  $("#g-title").textContent = "Your goals";
+  $("#g-count").textContent = `For ${goalYear()}${act.length ? ` · ${act.length} of ${MAX_GOALS}` : ""}`;
   $("#g-intro").hidden = act.length >= 3 && !gFormOpen;
   $("#g-list").innerHTML = act.map(g=>{
     const diff = diffOf(g.diff);
