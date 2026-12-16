@@ -731,11 +731,51 @@ svg circle[data-cat]{cursor:pointer}
 .stepbar .bar{height:8px; border-radius:4px; background:var(--surface-2); position:relative; overflow:hidden}
 .stepbar .bar span{position:absolute; inset:0 auto 0 0; background:var(--accent); border-radius:4px}
 .stepbar .n{text-align:right; font-variant-numeric:tabular-nums; color:var(--ink-2)}
+.rt-off{display:none !important}
+#rv-tabs{margin-top:0}
+.rvsum{display:flex; align-items:center; gap:12px; padding:10px 12px; background:var(--surface-2); border-radius:8px; margin:6px 0 4px}
+.rvsum .t{flex:1; font-size:13px; color:var(--ink-2); line-height:1.45}
+.rvsum .t b{display:block; font-size:14.5px; color:var(--ink)}
+.rvdone{font-size:13px; line-height:1.5; margin-top:8px}
+.rvdone div{padding:6px 0; border-top:1px solid var(--hairline)}
+.rvdone div:first-child{border-top:none}
+.rvdone b{font-weight:600}
+.rvnav{display:flex; align-items:center; gap:8px; padding-top:8px}
+.rvnav .count{flex:1}
+/* ---------- polish ---------- */
+input[type=checkbox], input[type=radio]{accent-color:var(--accent)}
+.today-head{display:flex; flex-direction:column; gap:10px; width:100%}
+.today-head .brand{align-items:baseline}
+.today-head .hi{font-size:13px; color:var(--ink-3); white-space:nowrap}
+.tprog{display:flex; gap:6px; flex-wrap:wrap}
+[data-fold="mood"].compact .card-h{padding-bottom:16px}
+@media (max-width:420px){ .card[data-fold] .card-h .hint{display:none} }
+.tprog button{display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:600; padding:5px 10px; border-radius:999px; background:var(--surface-2); color:var(--ink-3); border:1px solid var(--hairline)}
+.tprog button.ok{background:var(--accent-soft); color:var(--accent); border-color:transparent}
+.foldbtn{font-size:12.5px; color:var(--ink-3); padding:4px 8px; border-radius:999px; border:1px solid var(--hairline)}
+.card.compact .monthnav, .card.compact .strip, .card.compact .hlegend, .card.compact [id$="strip-hint"]{display:none !important}
+.datarow{flex-wrap:wrap; row-gap:4px; gap:4px 8px}
+.datarow button{white-space:nowrap}
+.minitoast{position:fixed; left:50%; transform:translateX(-50%) translateY(8px); bottom:calc(74px + env(safe-area-inset-bottom, 0px)); z-index:56;
+  background:var(--ink); color:var(--ground); border-radius:999px; padding:8px 16px; font-size:13.5px; font-weight:600; box-shadow:var(--shadow);
+  opacity:0; pointer-events:none; transition:opacity .18s, transform .18s; white-space:nowrap}
+.minitoast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+.card{transition:box-shadow .15s}
+@media (pointer:coarse){
+  .mood, .chip, .habit, .shuffle, .navbtn{min-height:38px}
+  .fchips .chip{min-height:36px}
+  .gpill.cyc{padding:4px 10px}
+  .btn{min-height:42px}
+}
+@media (prefers-reduced-motion:reduce){ .minitoast{transition:none} }
 </style>
 
 <div class="app">
   <header class="topbar">
-    <div class="brand"><h1>Daybook</h1><span class="sub">goals &amp; journal</span></div>
+    <div class="today-head">
+      <div class="brand"><h1>Daybook</h1><span class="hi" id="hd-hi"></span></div>
+      <div class="tprog" id="hd-prog"></div>
+    </div>
   </header>
 
   <!-- ============ SPENDING ============ -->
@@ -997,8 +1037,8 @@ svg circle[data-cat]{cursor:pointer}
       </div>
     </section>
 
-    <section class="card">
-      <div class="card-h"><h3>Poop log</h3><span class="hint" id="p-hint"></span></div>
+    <section class="card compact" data-fold="poop">
+      <div class="card-h"><h3>Poop log</h3><span class="hint" id="p-hint"></span><button class="foldbtn" type="button" data-foldbtn>Week ▾</button></div>
       <div class="chartbody">
         <div class="ptoday" id="p-today"></div>
         <div class="chips pbuttons" id="p-buttons"></div>
@@ -1011,8 +1051,8 @@ svg circle[data-cat]{cursor:pointer}
       <div class="strip" id="p-strip"></div>
     </section>
 
-    <section class="card">
-      <div class="card-h"><h3>Pee log</h3><span class="hint" id="pe-hint"></span></div>
+    <section class="card compact" data-fold="pee">
+      <div class="card-h"><h3>Pee log</h3><span class="hint" id="pe-hint"></span><button class="foldbtn" type="button" data-foldbtn>Week ▾</button></div>
       <div class="chartbody">
         <div class="ptoday" id="pe-today"></div>
         <div class="chips pbuttons" id="pe-buttons"></div>
@@ -1025,8 +1065,8 @@ svg circle[data-cat]{cursor:pointer}
       <div class="strip" id="pe-strip"></div>
     </section>
 
-    <section class="card">
-      <div class="card-h"><h3>Mood</h3></div>
+    <section class="card compact" data-fold="mood">
+      <div class="card-h"><h3>Mood this week</h3><button class="foldbtn" type="button" data-foldbtn>Show week ▾</button></div>
       <div class="monthnav" style="justify-content:center; padding:12px 18px 0">
         <button class="navbtn" id="m-wprev" aria-label="Previous week" type="button">‹</button>
         <span class="cal-mlabel" id="m-wlabel" style="font-size:13.5px"></span>
@@ -1052,7 +1092,8 @@ svg circle[data-cat]{cursor:pointer}
 
   <!-- ============ REVIEW ============ -->
   <main id="view-review" class="stack" hidden>
-    <section class="card">
+    <div class="chips rpmodes" id="rv-tabs" role="tablist"><button class="chip" type="button" data-rtab="week">Week</button><button class="chip" type="button" data-rtab="month">Month</button><button class="chip" type="button" data-rtab="year">Year</button></div>
+    <section data-rt="week" class="card">
       <div class="card-h">
         <h3>Sunday review</h3>
         <span class="pix-nav">
@@ -1064,7 +1105,7 @@ svg circle[data-cat]{cursor:pointer}
       <div class="chartbody" id="rv-body"></div>
     </section>
 
-    <section class="card">
+    <section data-rt="month" class="card">
       <div class="card-h">
         <h3>Goal progress</h3>
         <span class="pix-nav">
@@ -1076,7 +1117,7 @@ svg circle[data-cat]{cursor:pointer}
       <div class="chartbody" id="gp-body"></div>
     </section>
 
-    <section class="card">
+    <section data-rt="month" class="card">
       <div class="card-h">
         <h3>Your days</h3>
         <span class="pix-nav">
@@ -1088,10 +1129,8 @@ svg circle[data-cat]{cursor:pointer}
       <div class="chartbody" id="yd-body"></div>
     </section>
 
-    <button class="moretoggle" id="r-more" type="button"><span class="chev">›</span> <span id="r-more-label">More insights</span></button>
-    <div class="stack" id="r-more-body" hidden>
 
-    <section class="card">
+    <section data-rt="year" class="card">
       <div class="card-h">
         <h3 id="yr-title">Year at a glance</h3>
         <span class="pix-nav">
@@ -1120,7 +1159,7 @@ svg circle[data-cat]{cursor:pointer}
       <div class="chartbody" id="r-heatmap"></div>
     </section>
 
-    <section class="card">
+    <section data-rt="month" class="card">
       <div class="card-h">
         <h3>Mood calendar</h3>
         <span class="pix-nav">
@@ -1132,17 +1171,17 @@ svg circle[data-cat]{cursor:pointer}
       <div class="chartbody" id="r-pixels"></div>
     </section>
 
-    <section class="card" id="patterns-card" hidden>
+    <section data-rt="month" class="card" id="patterns-card" hidden>
       <div class="card-h"><h3>Patterns</h3><span class="hint">all time</span></div>
       <div class="chartbody" id="r-patterns"></div>
     </section>
 
-    <section class="card">
+    <section data-rt="year" class="card">
       <div class="card-h"><h3>Records</h3><span class="hint">all time</span></div>
       <div class="chartbody" id="r-records"></div>
     </section>
 
-    <section class="card">
+    <section data-rt="month" class="card">
       <div class="card-h"><h3>Daybook report</h3></div>
       <div class="chartbody">
         <div class="chips rpmodes">
@@ -1174,7 +1213,6 @@ svg circle[data-cat]{cursor:pointer}
         </div>
       </div>
     </section>
-    </div>
   </main>
 
   <footer>
@@ -1207,6 +1245,7 @@ svg circle[data-cat]{cursor:pointer}
   </div>
 </div>
 
+<div class="minitoast" id="minitoast" role="status" aria-live="polite"></div>
 <div class="toast" id="undo-toast" hidden>
   <span id="undo-label"></span>
   <button id="undo-btn">Undo</button>
@@ -2564,7 +2603,7 @@ function renderList(){
   }));
 }
 
-function renderJournal(){ if (typeof renderNudges==="function") renderNudges(); if (typeof renderQuick==="function") renderQuick(); if (typeof renderFlow==="function") renderFlow(); renderStrip(); renderFlash(); renderStreakNudge(); renderPoop(); renderPee(); renderWeekNav(); renderTodos(); renderList(); renderReview(); renderBackupLine(); renderCheckinToggle(); }
+function renderJournal(){ if (typeof renderHeader==="function") renderHeader(); if (typeof renderNudges==="function") renderNudges(); if (typeof renderQuick==="function") renderQuick(); if (typeof renderFlow==="function") renderFlow(); renderStrip(); renderFlash(); renderStreakNudge(); renderPoop(); renderPee(); renderWeekNav(); renderTodos(); renderList(); renderReview(); renderBackupLine(); renderCheckinToggle(); }
 
 /* =====================================================
    GOALS — yearly goal cards, a monthly habit (full + bad-day version), quarterly if–then plans.
@@ -2838,6 +2877,8 @@ $("#gp-next").onclick = ()=>{ gpMonth = new Date(gpMonth.getFullYear(), gpMonth.
 
 /* --- review: Sunday review (journal + goals, per week) --- */
 let rvWeek = mondayOf(new Date());
+let rvOpen = false, rvStep = 0;
+const rvDraft = {};   // week -> {goalId: {worked, derailed, next}} while stepping through
 function renderSundayReview(){
   const wk = isoDate(rvWeek);
   const end = new Date(rvWeek); end.setDate(end.getDate()+6);
@@ -2845,54 +2886,88 @@ function renderSundayReview(){
   $("#rv-label").textContent = weekRangeLabel(wk);
   const el = $("#rv-body");
   const act = activeGoals();
-  if (!act.length){ el.innerHTML = `<div class="count" style="padding:6px 0">Add your goals on the Goals tab, then tag journal entries with them. Every Sunday, this card puts each goal next to what you wrote about it that week.</div>`; return; }
   const inWeek = journal.filter(e=>e.date>=wk && e.date<=endIso).sort((a,b)=>a.date<b.date?-1:1);
-  const r = reviews[wk] || {};
   const moods = inWeek.filter(e=>e.mood).map(e=>e.mood);
-  const avg = moods.length ? moods.reduce((a,b)=>a+b,0)/moods.length : 0;
-  let hab = {full:0, micro:0, missed:0};
+  const avgM = moods.length ? moods.reduce((a,b)=>a+b,0)/moods.length : 0;
+  const hab = {full:0, micro:0, missed:0};
   for (let i=0;i<7;i++){ const d=new Date(rvWeek); d.setDate(d.getDate()+i); const st=mhDayStatus(isoDate(d)); if (st) hab[st]++; }
-  const snippet = e => [e.win&&`Win: ${e.win}`, e.challenge&&`Hard: ${e.challenge}`, e.text].filter(Boolean).join(" · ");
-  let html = `<div class="count" style="margin:4px 0 6px">${inWeek.length} entr${inWeek.length===1?"y":"ies"} this week${avg?` · average mood ${moodByN(Math.round(avg))?.label||avg.toFixed(1)}`:""}${(hab.full+hab.micro+hab.missed)?` · habit ${hab.full} full, ${hab.micro} micro, ${hab.missed} missed`:""}</div>`;
-  html += act.map(g=>{
-    const tagged = inWeek.filter(e=>(e.goals||[]).includes(g.id));
-    const st = GSTATUS.find(x=>x.id===g.status) || GSTATUS[0];
-    const a = r[g.id] || {};
-    const lastWk = isoDate(new Date(rvWeek.getTime() - 7*86400000));
-    const sugg = {
-      worked: tagged.map(e=>e.win).filter(Boolean)[0] || "",
-      derailed: tagged.map(e=>e.challenge).filter(Boolean)[0] || "",
-      next: reviews[lastWk]?.[g.id]?.next || "",
-    };
-    const ph = k => sugg[k] ? ` data-sugg="${esc(sugg[k])}" placeholder="Tap to use: ${esc(sugg[k])}"` : "";
-    return `<div class="rvgoal" data-rvg="${g.id}">
-      <h4><span class="dot" style="background:var(${g.v})"></span>${esc(g.name)}<span class="gpill ${st.cls}" style="margin-left:0">${st.label}</span></h4>
+  let html = `<div class="count" style="margin:4px 0 6px">${inWeek.length} entr${inWeek.length===1?"y":"ies"}${avgM?` · mood ${moodByN(Math.round(avgM))?.label||avgM.toFixed(1)}`:""}${(hab.full+hab.micro+hab.missed)?` · habit ${hab.full+hab.micro} of 7 days (${hab.full} full, ${hab.micro} micro)`:""}</div>`;
+  if (!act.length){ el.innerHTML = html + `<div class="count" style="padding:6px 0">Add your goals on the Goals tab, then tag journal entries with them. Every Sunday, this card puts each goal next to what you wrote about it that week.</div>`; return; }
+  const r = reviews[wk] || {};
+  const done = act.some(g=>r[g.id]);
+  if (!rvDraft[wk]) rvDraft[wk] = JSON.parse(JSON.stringify(r));
+  const draft = rvDraft[wk];
+
+  if (!rvOpen){
+    const thisWeek = wk === isoDate(mondayOf(new Date()));
+    const sunday = new Date().getDay() === 0;
+    const title = done ? "Review done ✓" : thisWeek ? (sunday ? "Review due today" : "Due Sunday") : "Not done";
+    const sub = done ? `${act.filter(g=>r[g.id]).length} of ${act.length} goals reviewed` : "About 5 minutes, one goal at a time.";
+    html += `<div class="rvsum"><div class="t"><b>${title}</b>${sub}</div><button class="btn${done?" ghost":""}" id="rv-start" type="button">${done?"Edit":"Start"}</button></div>`;
+    if (done) html += `<div class="rvdone">${act.filter(g=>r[g.id]).map(g=>{ const a=r[g.id]; return `<div><b>${esc(g.name)}</b>${a.worked?`<br>Worked: ${esc(a.worked)}`:""}${a.derailed?`<br>In the way: ${esc(a.derailed)}`:""}${a.next?`<br>Next: ${esc(a.next)}`:""}</div>`; }).join("")}</div>`;
+    el.innerHTML = html;
+    $("#rv-start").onclick = ()=>{ rvOpen = true; rvStep = 0; renderSundayReview(); };
+    return;
+  }
+
+  rvStep = Math.min(rvStep, act.length-1);
+  const g = act[rvStep];
+  const tagged = inWeek.filter(e=>(e.goals||[]).includes(g.id));
+  const st = GSTATUS.find(x=>x.id===g.status) || GSTATUS[0];
+  const a = draft[g.id] || {};
+  const lastWk = isoDate(new Date(rvWeek.getTime() - 7*86400000));
+  const sugg = {
+    worked: tagged.map(e=>e.win).filter(Boolean)[0] || "",
+    derailed: tagged.map(e=>e.challenge).filter(Boolean)[0] || "",
+    next: reviews[lastWk]?.[g.id]?.next || "",
+  };
+  const ph = k => sugg[k] ? ` data-sugg="${esc(sugg[k])}" placeholder="Tap to use: ${esc(sugg[k])}"` : "";
+  const snippet = e => [e.win&&`Win: ${e.win}`, e.challenge&&`Hard: ${e.challenge}`, textWithoutChain(e)].filter(Boolean).join(" · ");
+  html += `<div class="rvgoal" style="border-top:none; padding-top:6px">
+      <h4><span class="dot" style="background:var(${g.v})"></span>${esc(g.name)}<button type="button" class="gpill cyc ${st.cls}" id="rv-status" style="margin-left:0">${st.label} ▾</button></h4>
       <div class="rvstats">${tagged.length} journal entr${tagged.length===1?"y":"ies"} about this goal</div>
-      <div class="rvnotes">${tagged.length ? tagged.map(e=>`<div><span class="d">${dayLabel(e.date)}</span>${esc(snippet(e)||"(no notes)").slice(0,220)}</div>`).join("") : `<span class="none">Nothing tagged this week. Tag entries in the Journal check-in.</span>`}</div>
+      <div class="rvnotes">${tagged.length ? tagged.map(e=>`<div><span class="d">${dayLabel(e.date)}</span>${esc((snippet(e)||"(no notes)").slice(0,220))}</div>`).join("") : `<span class="none">Nothing tagged this week.</span>`}</div>
       <div class="rvq">
         <div class="field"><label>What worked</label><input type="text" maxlength="140" data-k="worked" value="${esc(a.worked||"")}"${ph("worked")}></div>
         <div class="field"><label>What got in the way</label><input type="text" maxlength="140" data-k="derailed" value="${esc(a.derailed||"")}"${ph("derailed")}></div>
         <div class="field"><label>Next week: if…, then I'll…</label><input type="text" maxlength="140" data-k="next" value="${esc(a.next||"")}"${ph("next")}></div>
       </div>
-    </div>`;
-  }).join("");
-  html += `<div class="rvsave"><span class="ok" id="rv-ok"></span><button class="btn" id="rv-save" type="button">Save review</button></div>`;
+    </div>
+    <div class="rvnav"><span class="count">Goal ${rvStep+1} of ${act.length}</span>
+      <button class="btn ghost" id="rv-back" type="button">${rvStep===0?"Cancel":"Back"}</button>
+      <button class="btn" id="rv-fwd" type="button">${rvStep===act.length-1?"Save review":"Next"}</button></div>`;
   el.innerHTML = html;
-  el.querySelectorAll("input[data-sugg]").forEach(i=>i.addEventListener("focus", ()=>{ if (!i.value){ i.value = i.dataset.sugg; i.select(); } }));
-  $("#rv-save").onclick = ()=>{
+  el.querySelectorAll("input[data-k]").forEach(i=>{
+    const sync = ()=>{ draft[g.id] = draft[g.id] || {}; draft[g.id][i.dataset.k] = i.value; };
+    i.addEventListener("input", sync);
+    if (i.dataset.sugg) i.addEventListener("focus", ()=>{ if (!i.value){ i.value = i.dataset.sugg; i.select(); sync(); } });
+  });
+  $("#rv-status").onclick = ()=>{
+    const k = GSTATUS.findIndex(x=>x.id===(g.status||"on"));
+    g.status = GSTATUS[(k+1) % GSTATUS.length].id; save("db_goals",goals); renderSundayReview(); renderGoalProgress(); renderGoalList();
+  };
+  $("#rv-back").onclick = ()=>{
+    if (rvStep===0){ rvOpen = false; delete rvDraft[wk]; }
+    else rvStep--;
+    renderSundayReview();
+  };
+  $("#rv-fwd").onclick = ()=>{
+    if (rvStep < act.length-1){ rvStep++; renderSundayReview(); return; }
     const out = {};
-    el.querySelectorAll("[data-rvg]").forEach(box=>{
+    act.forEach(x=>{
       const o = {};
-      box.querySelectorAll("input[data-k]").forEach(i=>{ const v=i.value.trim(); if (v) o[i.dataset.k]=v; });
-      if (Object.keys(o).length) out[box.dataset.rvg] = o;
+      Object.entries(draft[x.id]||{}).forEach(([k,v])=>{ v = String(v||"").trim(); if (v) o[k] = v; });
+      if (Object.keys(o).length) out[x.id] = o;
     });
-    if (Object.keys(out).length) reviews[wk] = {...(reviews[wk]||{}), ...out}; else delete reviews[wk];
+    if (Object.keys(out).length) reviews[wk] = out; else delete reviews[wk];
     save("db_reviews",reviews);
-    $("#rv-ok").textContent = "Saved"; renderNudges();
+    delete rvDraft[wk];
+    rvOpen = false; rvStep = 0;
+    renderSundayReview(); renderNudges(); toast("Review saved ✓");
   };
 }
-$("#rv-prev").onclick = ()=>{ rvWeek.setDate(rvWeek.getDate()-7); renderSundayReview(); };
-$("#rv-next").onclick = ()=>{ rvWeek.setDate(rvWeek.getDate()+7); renderSundayReview(); };
+$("#rv-prev").onclick = ()=>{ rvWeek.setDate(rvWeek.getDate()-7); rvOpen = false; rvStep = 0; renderSundayReview(); };
+$("#rv-next").onclick = ()=>{ rvWeek.setDate(rvWeek.getDate()+7); rvOpen = false; rvStep = 0; renderSundayReview(); };
 
 /* =====================================================
    REMINDERS — in-app nudges when Daybook opens, plus a calendar file (.ics) for real notifications.
@@ -2957,7 +3032,7 @@ function renderNudges(){
       setTab(n.to);
       if (n.to==="journal"){ const c=document.querySelector(".composer"); c && c.scrollIntoView({behavior:"smooth", block:"start"}); }
       if (n.to==="goals" && n.b.includes("habit")){ setTimeout(()=>$("#mh-goals").scrollIntoView({behavior:"smooth", block:"center"}), 50); }
-      if (n.to==="review") renderSundayReview();
+      if (n.to==="review"){ rvTab = "week"; rvOpen = true; rvStep = 0; renderReviewTabs(); renderSundayReview(); }
     });
   });
 }
@@ -3022,7 +3097,7 @@ function quickLogHabit(st){
   }
   save("db_journal", journal);
   if (selJDate===today && !editingEntry){ selMH = ""; }
-  renderJournal(); renderGoalBox();
+  renderJournal(); renderGoalBox(); toast(`Habit: ${MH.find(x=>x.id===st)?.label} ✓`);
 }
 
 function backupJson(){
@@ -3154,7 +3229,7 @@ $("#q-save").onclick = ()=>{
   e.quick = true;
   save("db_journal", journal);
   qEditing = false;
-  renderJournal(); renderGoalBox();
+  renderJournal(); renderGoalBox(); toast("Saved for today ✓");
 };
 $("#q-edit").onclick = ()=>{
   const e = todayEntry();
@@ -3195,21 +3270,22 @@ $("#it-add").addEventListener("click", ()=>{ if (!$("#it-if").value && !$("#it-t
 $("#rm-ics").addEventListener("click", ()=>{ if (activeGoals().length){ remDone = true; save("db_remdone", true); rmOpen = false; setTimeout(renderGoalFolds, 2500); } });
 $("#rm-change").onclick = ()=>{ rmOpen = true; renderGoalFolds(); };
 
-/* --- Review: extra insights folded away --- */
-let rMore = load("db_rmore", false);
-function renderMoreToggle(){
-  $("#r-more").classList.toggle("open", rMore);
-  $("#r-more-body").hidden = !rMore;
-  $("#r-more-label").textContent = rMore ? "Fewer insights" : "More insights: year, mood calendar, records, report";
+/* --- Review tabs: Week | Month | Year --- */
+let rvTab = load("db_rvtab", "week");
+function renderReviewTabs(){
+  document.querySelectorAll("#rv-tabs [data-rtab]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.rtab===rvTab)));
+  document.querySelectorAll("#view-review [data-rt]").forEach(sec=>sec.classList.toggle("rt-off", sec.dataset.rt!==rvTab));
 }
-$("#r-more").onclick = ()=>{ rMore = !rMore; save("db_rmore", rMore); renderMoreToggle(); };
-renderMoreToggle();
+document.querySelectorAll("#rv-tabs [data-rtab]").forEach(b=>b.onclick=()=>{ rvTab = b.dataset.rtab; save("db_rvtab", rvTab); renderReviewTabs(); hideTip(); });
+renderReviewTabs();
 
 /* =====================================================
    DAY FLOW — the day as a chain of steps ("wake > breakfast > Popo house > sleep").
    Stored on the day's entry as e.flow = [{t, at?}]. Older entries that typed the chain into the text
    with ">" are read too, so the chips learn from everything already written.
 ===================================================== */
+const FLOW_CHIP_DAYS = 14;
+const FLOW_CHIP_MAX = 20;
 const cleanStep = t => String(t).replace(/\s+/g," ").replace(/^[\s\-–>]+|[\s!.,~]+$/g,"").trim();
 const stepKey = t => cleanStep(t).toLowerCase();
 function chainParagraph(text){
@@ -3247,8 +3323,8 @@ function learnedSteps(){
   journal.forEach(e=>stepsOf(e).forEach(s=>{
     const t = cleanStep(s.t); if (!t || t.length > 40) return;
     const k = t.toLowerCase(), cur = m.get(k);
-    if (cur){ cur.n++; if (e.ts >= cur.last){ cur.t = t; cur.last = e.ts; } }
-    else m.set(k, {t, n:1, last:e.ts||0});
+    if (cur){ cur.n++; if (e.ts >= cur.last){ cur.t = t; cur.last = e.ts; } if (e.date > cur.lastDate) cur.lastDate = e.date; }
+    else m.set(k, {t, n:1, last:e.ts||0, lastDate:e.date});
   }));
   return [...m.values()].sort((a,b)=>b.n-a.n || b.last-a.last);
 }
@@ -3267,8 +3343,8 @@ function addStep(t){
   e.flow = e.flow || [];
   e.flow.push($("#df-times").checked ? {t, at:nowHM()} : {t});
   save("db_journal", journal);
-  $("#df-saved").textContent = "Saved";
-  renderFlow(); renderList();
+  $("#df-saved").textContent = "";
+  renderFlow(); renderList(); renderHeader(); toast(`Added: ${t}`);
 }
 function stepHtml(s, i, removable){
   return `<span class="fstep">${s.at?`<span class="tm">${s.at}</span>`:""}${esc(s.t)}${removable?`<button type="button" data-fdel="${i}" aria-label="Remove ${esc(s.t)}">×</button>`:""}</span>`;
@@ -3277,6 +3353,7 @@ function renderFlow(){
   if (!$("#df-flow")) return;
   const e = todayEntry();
   const flow = e?.flow || [];
+  if (!$("#df-hint")) $("#df-chips").insertAdjacentHTML("afterend", `<div class="count" id="df-hint" style="margin:-2px 0 8px"></div>`);
   $("#df-flow").innerHTML = flow.length
     ? flow.map((s,i)=>(i?`<span class="farrow">›</span>`:"") + stepHtml(s,i,true)).join("")
     : `<span class="empty">Tap steps below as your day goes.</span>`;
@@ -3284,10 +3361,15 @@ function renderFlow(){
     e.flow.splice(+b.dataset.fdel, 1); save("db_journal", journal); renderFlow(); renderList();
   });
   const learned = learnedSteps();
+  // chips only for steps used in the last 14 days; older ones drop off but still autocomplete when typed
+  const cut = new Date(); cut.setDate(cut.getDate() - FLOW_CHIP_DAYS);
+  const recent = learned.filter(x=>x.lastDate >= isoDate(cut));
   const starter = ["Wake","Breakfast","Work","Lunch","School run","Exercise","Dinner","Family time","Sleep"];
-  const chips = learned.length >= 6 ? learned.slice(0,18).map(x=>x.t) : [...new Set([...learned.map(x=>x.t), ...starter])].slice(0,18);
+  const chips = learned.length ? recent.slice(0,FLOW_CHIP_MAX).map(x=>x.t) : starter;   // most used first
   $("#df-chips").innerHTML = chips.map(t=>`<button class="chip" type="button" data-fs="${esc(t)}">+ ${esc(t)}</button>`).join("");
   $("#df-chips").querySelectorAll("[data-fs]").forEach(b=>b.onclick=()=>addStep(b.dataset.fs));
+  const dropped = learned.length - recent.length;
+  $("#df-hint").textContent = dropped > 0 ? `Steps unused for ${FLOW_CHIP_DAYS} days are hidden. Type one to bring it back.` : "";
   $("#df-list").innerHTML = learned.map(x=>`<option value="${esc(x.t)}">`).join("");
 }
 $("#df-add").onclick = ()=>{ addStep($("#df-input").value); $("#df-input").value = ""; };
@@ -3339,6 +3421,42 @@ function renderYourDays(){
 }
 $("#yd-prev").onclick = ()=>{ ydMonth = new Date(ydMonth.getFullYear(), ydMonth.getMonth()-1, 1); renderYourDays(); };
 $("#yd-next").onclick = ()=>{ ydMonth = new Date(ydMonth.getFullYear(), ydMonth.getMonth()+1, 1); renderYourDays(); };
+
+/* =====================================================
+   POLISH — today header, foldable week strips, small confirmation toast
+===================================================== */
+let toastTimer;
+function toast(msg){
+  const el = $("#minitoast"); if (!el) return;
+  el.textContent = msg; el.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>el.classList.remove("show"), 1600);
+}
+function renderHeader(){
+  const now = new Date(), h = now.getHours();
+  const hi = h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+  $("#hd-hi").textContent = `${hi} · ${now.toLocaleDateString("en-SG",{weekday:"short", day:"numeric", month:"short"})}`;
+  const e = typeof todayEntry==="function" ? todayEntry() : null;
+  const m = mhFor(todayIso());
+  const items = [
+    {k:"checkin", label:"Check-in", ok:!!(e && e.quick)},
+    ...(m ? [{k:"habit", label:"Habit", ok:!!mhDayStatus(todayIso())}] : []),
+    {k:"flow", label:e?.flow?.length ? `Flow ${e.flow.length}` : "Flow", ok:!!(e?.flow?.length)},
+  ];
+  $("#hd-prog").innerHTML = items.map(x=>`<button type="button" class="${x.ok?"ok":""}" data-hd="${x.k}">${x.ok?"✓ ":""}${x.label}</button>`).join("");
+  $("#hd-prog").querySelectorAll("[data-hd]").forEach(b=>b.onclick=()=>{
+    setTab("journal");
+    const target = b.dataset.hd==="flow" ? $("#df-card") : $("#q-card");
+    setTimeout(()=>target && target.scrollIntoView({behavior:"smooth", block:"start"}), 30);
+  });
+}
+let foldOpen = load("db_foldopen", {});
+document.querySelectorAll("[data-fold]").forEach(card=>{
+  const k = card.dataset.fold, btn = card.querySelector("[data-foldbtn]");
+  const apply = ()=>{ card.classList.toggle("compact", !foldOpen[k]); if (btn) btn.textContent = foldOpen[k] ? "Hide ▴" : (k==="mood" ? "Show week ▾" : "Week ▾"); };
+  if (btn) btn.onclick = ()=>{ foldOpen[k] = !foldOpen[k]; save("db_foldopen", foldOpen); apply(); };
+  apply();
+});
+setInterval(()=>{ if (!document.hidden) renderHeader(); }, 60000);
 
 /* =====================================================
    REVIEW
