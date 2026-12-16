@@ -3211,6 +3211,7 @@ renderMoreToggle();
    with ">" are read too, so the chips learn from everything already written.
 ===================================================== */
 const FLOW_CHIP_DAYS = 14;
+const FLOW_CHIP_MAX = 20;
 const cleanStep = t => String(t).replace(/\s+/g," ").replace(/^[\s\-–>]+|[\s!.,~]+$/g,"").trim();
 const stepKey = t => cleanStep(t).toLowerCase();
 function chainParagraph(text){
@@ -3290,7 +3291,7 @@ function renderFlow(){
   const cut = new Date(); cut.setDate(cut.getDate() - FLOW_CHIP_DAYS);
   const recent = learned.filter(x=>x.lastDate >= isoDate(cut));
   const starter = ["Wake","Breakfast","Work","Lunch","School run","Exercise","Dinner","Family time","Sleep"];
-  const chips = learned.length ? recent.slice(0,18).map(x=>x.t) : starter;
+  const chips = learned.length ? recent.slice(0,FLOW_CHIP_MAX).map(x=>x.t) : starter;   // most used first
   $("#df-chips").innerHTML = chips.map(t=>`<button class="chip" type="button" data-fs="${esc(t)}">+ ${esc(t)}</button>`).join("");
   $("#df-chips").querySelectorAll("[data-fs]").forEach(b=>b.onclick=()=>addStep(b.dataset.fs));
   const dropped = learned.length - recent.length;
