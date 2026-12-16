@@ -7,6 +7,8 @@
 <meta name="theme-color" content="#f6f8f6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#101312" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
 <title>Daybook — goals & journal</title>
 <style>
 /* ---------- tokens ---------- */
@@ -674,6 +676,21 @@ svg circle[data-cat]{cursor:pointer}
 .remrow:first-child{border-top:none}
 .remrow input[type=time]{background:var(--ground); border:1px solid var(--hairline); border-radius:8px; padding:6px 8px}
 .remrow small{display:block; color:var(--ink-3); font-size:12px}
+.nudge .acts{display:flex; gap:6px; flex-wrap:wrap; margin-top:8px}
+.nudge .acts .mood{padding:5px 11px; font-size:12.5px; background:var(--surface)}
+.yrow{display:grid; grid-template-columns:32px 1fr 36px 34px 46px; gap:8px; align-items:center; padding:6px 0; font-size:12.5px; border-top:1px solid var(--hairline)}
+.yrow:first-child{border-top:none}
+.yrow .m{font-weight:600; color:var(--ink-2)}
+.yrow .bar{height:10px; border-radius:5px; background:var(--surface-2); position:relative; overflow:hidden}
+.yrow .bar span{position:absolute; inset:0 auto 0 0; border-radius:5px; background:var(--accent)}
+.yrow .g{font-size:11px; color:var(--ink-3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px}
+.yrow .pct{text-align:right; font-variant-numeric:tabular-nums; font-weight:600}
+.yrow .md{width:12px; height:12px; border-radius:50%; justify-self:center}
+.yrow .n{text-align:right; color:var(--ink-3); font-variant-numeric:tabular-nums}
+.yrow.future{opacity:.45}
+.yhead{display:grid; grid-template-columns:32px 1fr 36px 34px 46px; gap:8px; font-size:10.5px; color:var(--ink-3); text-transform:uppercase; letter-spacing:.05em; font-weight:600; padding-bottom:4px}
+.yhead span:nth-child(3), .yhead span:nth-child(5){text-align:right}
+.yhead span:nth-child(4){text-align:center}
 </style>
 
 <div class="app">
@@ -985,6 +1002,18 @@ svg circle[data-cat]{cursor:pointer}
       <div class="chartbody" id="gp-body"></div>
     </section>
 
+    <section class="card">
+      <div class="card-h">
+        <h3 id="yr-title">Year at a glance</h3>
+        <span class="pix-nav">
+          <button class="navbtn" id="yr-prev" aria-label="Previous year" type="button">‹</button>
+          <span class="cal-mlabel" id="yr-label"></span>
+          <button class="navbtn" id="yr-next" aria-label="Next year" type="button">›</button>
+        </span>
+      </div>
+      <div class="chartbody" id="yr-body"></div>
+    </section>
+
     <section class="card" hidden>
       <div class="card-h"><h3>Budgets</h3><button class="shuffle" id="b-edit">Edit budgets</button></div>
       <div class="chartbody" id="b-body"></div>
@@ -1060,6 +1089,8 @@ svg circle[data-cat]{cursor:pointer}
 
   <footer>
     <div class="datarow">
+      <button id="d-backup">Back up</button>
+      <span aria-hidden="true">·</span>
       <button id="d-export">Export data</button>
       <span aria-hidden="true">·</span>
       <button id="d-import">Import data</button>
@@ -2781,9 +2812,9 @@ function buildNudges(){
     const yst = mhDayStatus(yIso), tst = mhDayStatus(today);
     const habitStarted = !m.since || yIso >= m.since;
     if (!tst && (yst==="missed" || (habitStarted && !yst && journal.some(e=>e.date<yIso && e.mh)))){
-      out.push({k:`miss-${today}`, warn:true, b:"Don't miss twice", t:`You didn't do it yesterday. Today, even "${m.micro || "the tiny version"}" counts.`, go:"Log it", to:"journal"});
-    } else if (!tst && now.getHours() >= 18){
-      out.push({k:`log-${today}`, b:"Log today's habit", t:`${m.full}${m.micro?` (bad day: ${m.micro})`:""}`, go:"Log it", to:"journal"});
+      out.push({k:`miss-${today}`, warn:true, b:"Don't miss twice", t:`You didn't do it yesterday. Today, even "${m.micro || "the tiny version"}" counts.`, quick:true});
+    } else if (!tst){
+      out.push({k:`log-${today}`, b:"Today's habit", t:`${m.full}${m.micro?` (bad day: ${m.micro})`:""}`, quick:true});
     }
   }
   // Sunday review: on Sunday for this week, on Monday for last week
@@ -2799,17 +2830,24 @@ function buildNudges(){
   if (now.getDate() >= dim-2 && !mhabits[monthKey(nextM)]){
     out.push({k:`next-${monthKey(nextM)}`, b:`Month end: pick ${MONTHS_LONG[nextM.getMonth()]}'s habit`, t:m?.reward?`Did you earn your reward (${m.reward})? Check your hit rate on Review.`:"Check your hit rate on Review, then set next month.", go:"Goals", to:"goals", month:nextM});
   }
+  // backup: never, or 30+ days ago, once there's something worth keeping
+  const daysSince = lastExport ? Math.round((parseIso(today) - parseIso(lastExport))/86400000) : Infinity;
+  if (journal.length >= 3 && daysSince >= 30){
+    out.push({k:`backup-${mk}`, b:lastExport ? "Time for a monthly backup" : "Back up your Daybook", t:"Your entries are only on this phone. Save a copy to Files or iCloud Drive.", go:"Back up", act:"backup"});
+  }
   return out.filter(n=>!nudgeHidden[n.k]);
 }
 function renderNudges(){
   const list = buildNudges();
-  const html = list.map((n,i)=>`<div class="nudge${n.warn?" warn":""}"><div class="t"><b>${esc(n.b)}</b>${esc(n.t)}</div><button class="go" type="button" data-ngo="${i}">${n.go}</button><button class="x" type="button" data-nx="${i}" aria-label="Dismiss">×</button></div>`).join("");
+  const html = list.map((n,i)=>`<div class="nudge${n.warn?" warn":""}"><div class="t"><b>${esc(n.b)}</b>${esc(n.t)}${n.quick?`<div class="acts">${MH.map(x=>`<button class="mood" type="button" data-nq="${x.id}" style="--c:var(${x.v})"><span class="dot"></span>${x.label}</button>`).join("")}</div>`:""}</div>${n.go?`<button class="go" type="button" data-ngo="${i}">${n.go}</button>`:""}<button class="x" type="button" data-nx="${i}" aria-label="Dismiss">×</button></div>`).join("");
   ["#j-nudges","#g-nudges"].forEach(sel=>{
     const el = $(sel); if (!el) return;
     el.innerHTML = html; el.hidden = !list.length;
     el.querySelectorAll("[data-nx]").forEach(b=>b.onclick=()=>dismissNudge(list[+b.dataset.nx].k));
+    el.querySelectorAll("[data-nq]").forEach(b=>b.onclick=()=>quickLogHabit(b.dataset.nq));
     el.querySelectorAll("[data-ngo]").forEach(b=>b.onclick=()=>{
       const n = list[+b.dataset.ngo];
+      if (n.act==="backup"){ backupNow(); return; }
       if (n.week){ rvWeek = parseIso(n.week); }
       if (n.month){ mhMonth = new Date(n.month); loadMonthHabitForm(); renderMonthHabit(); }
       setTab(n.to);
@@ -2866,6 +2904,108 @@ $("#rm-ics").onclick = ()=>{
   setTimeout(()=>URL.revokeObjectURL(a.href), 10000);
   $("#rm-status").textContent = "Open the file and tap Add All. If you change the times later, delete the old Daybook events first.";
 };
+
+/* =====================================================
+   ONE-TAP HABIT LOG, BACKUP, REPORT + YEAR HELPERS
+===================================================== */
+function quickLogHabit(st){
+  const today = todayIso();
+  const mine = journal.filter(e=>e.date===today).sort((a,b)=>b.ts-a.ts)[0];
+  if (mine){ mine.mh = st; }
+  else {
+    const m = mhFor(today);
+    journal.push({id:uid(), date:today, mood:0, goutSeverity:"", habits:[], mh:st, goals:m?.goal?[m.goal]:[], gratitude:[], win:"", challenge:"", forward:"", prompt:"", text:"", ts:Date.now()});
+  }
+  save("db_journal", journal);
+  if (selJDate===today && !editingEntry){ selMH = ""; }
+  renderJournal(); renderGoalBox();
+}
+
+function backupJson(){
+  return JSON.stringify({daybook:1, exported:new Date().toISOString(), expenses, journal, budgets, poops, pees, todos, habits, cats, recurring, goals, ifthens, mhabits, reviews}, null, 2);
+}
+async function backupNow(){
+  const name = `daybook-backup-${todayIso()}.json`;
+  const json = backupJson();
+  try{
+    const file = new File([json], name, {type:"application/json"});
+    if (navigator.canShare && navigator.canShare({files:[file]})){
+      await navigator.share({files:[file], title:"Daybook backup"});
+      markExported(); renderNudges(); return;
+    }
+  }catch(e){
+    if (e && e.name==="AbortError") return;   // user closed the share sheet
+  }
+  if (inNativeApp){ openDlg("export"); return; }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([json], {type:"application/json"}));
+  a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 10000);
+  markExported(); renderNudges();
+}
+$("#d-backup").onclick = backupNow;
+
+function habitStatsIn(r){
+  const days = [...new Set(journal.filter(e=>e.mh && r.match(e.date)).map(e=>e.date))];
+  const o = {full:0, micro:0, missed:0, logged:days.length};
+  days.forEach(d=>{ const st = mhDayStatus(d); if (st) o[st]++; });
+  return o;
+}
+function goalReportLines(r, entries){
+  const lines = [];
+  const act = activeGoals();
+  if (!act.length){ lines.push("No goals set"); return lines; }
+  const hs = habitStatsIn(r);
+  const habitNames = [...new Set(Object.entries(mhabits).filter(([mk])=>[...Array(31)].some((_,i)=>r.match(`${mk}-${pad(i+1)}`))).map(([,m])=>m.full))];
+  if (hs.logged){
+    lines.push(`Habit${habitNames.length?` (${habitNames.join(", ")})`:""}: ${hs.full} full, ${hs.micro} micro, ${hs.missed} missed — done on ${hs.full+hs.micro} of ${r.days} days (${Math.round((hs.full+hs.micro)/r.days*100)}%)`);
+  } else lines.push("Habit: not logged");
+  act.forEach(g=>{
+    const st = GSTATUS.find(x=>x.id===g.status) || GSTATUS[0];
+    const n = entries.filter(e=>(e.goals||[]).includes(g.id)).length;
+    lines.push(`${g.name}: ${st.label}, ${n} journal entr${n===1?"y":"ies"}`);
+  });
+  const wks = Object.keys(reviews).filter(wk=>r.match(wk) || r.match(isoDate(new Date(parseIso(wk).getTime()+6*86400000))));
+  if (wks.length){
+    lines.push(`Sunday reviews done: ${wks.length}`);
+    wks.sort().forEach(wk=>Object.entries(reviews[wk]).forEach(([gid,a])=>{
+      const g = goalById(gid); if (!g) return;
+      const bits = [a.worked&&`worked: ${a.worked}`, a.derailed&&`got in the way: ${a.derailed}`, a.next&&`next: ${a.next}`].filter(Boolean);
+      if (bits.length) lines.push(`  ${weekRangeLabel(wk)} · ${g.name} — ${bits.join("; ")}`);
+    }));
+  } else lines.push("Sunday reviews done: 0");
+  return lines;
+}
+
+/* --- year at a glance --- */
+let yrYear = goalYear();
+function renderYear(){
+  $("#yr-label").textContent = String(yrYear);
+  const today = todayIso();
+  let rows = "";
+  for (let mo=0; mo<12; mo++){
+    const mk = `${yrYear}-${pad(mo+1)}`;
+    const future = `${mk}-01` > today;
+    const m = mhabits[mk];
+    const s = m ? monthHabitStats(mk) : null;
+    const ents = journal.filter(e=>e.date.startsWith(mk));
+    const moods = ents.filter(e=>e.mood).map(e=>e.mood);
+    const md = moods.length ? moodByN(Math.round(avg(moods))) : null;
+    const g = m ? goalById(m.goal) : null;
+    const pct = s && s.elapsed ? s.rate : null;
+    rows += `<div class="yrow${future?" future":""}">
+      <span class="m">${MONTHS_SHORT[mo]}</span>
+      <div><div class="bar"><span style="width:${pct||0}%"></span></div><div class="g">${m?esc(m.full)+(g?` · ${esc(g.name)}`:""):(future?"":"No habit set")}</div></div>
+      <span class="pct">${pct!=null?pct+"%":"–"}</span>
+      <span class="md" style="background:${md?`var(${md.v})`:"var(--surface-2)"}" title="${md?md.label:"No mood"}"></span>
+      <span class="n">${ents.length||""}</span>
+    </div>`;
+  }
+  $("#yr-body").innerHTML = `<div class="yhead"><span></span><span>Monthly habit</span><span>%</span><span>Mood</span><span>Entries</span></div>${rows}`;
+}
+$("#yr-prev").onclick = ()=>{ yrYear--; renderYear(); };
+$("#yr-next").onclick = ()=>{ yrYear++; renderYear(); };
 
 /* =====================================================
    REVIEW
@@ -3411,12 +3551,14 @@ function buildCombinedReport(){
     lines.push(`Gout: ${goutEps.length} flare${goutEps.length===1?"":"s"} — ${goutEps.map(goutEpLabel).join(" · ")}`);
   } else lines.push(`Gout: none logged`);
 
-  /* — Money — */
-  lines.push("", "— Money —");
+  /* — Goals — */
+  lines.push("", "— Goals —");
+  goalReportLines(r, entries).forEach(l=>lines.push(l));
+
+  /* — Money — (only when spending was logged in this period; the Spending tab is retired) */
   const list = expenses.filter(e=>r.match(e.date));
-  if (!list.length){
-    lines.push("No spending logged");
-  } else {
+  if (list.length){
+    lines.push("", "— Money —");
     const total = sum(list);
     lines.push(`Total spent: ${fmt(total)} across ${list.length} entries`);
     lines.push(`Daily average: ${fmt(total/r.days)}`);
@@ -3493,7 +3635,7 @@ function renderReportCharts(){
   const prevList = expenses.filter(e=>prev.match(e.date));
   let spendHtml;
   if (!list.length && !prevList.length){
-    spendHtml = `<div class="rc-empty">No spending logged.</div>`;
+    spendHtml = null;
   } else {
     const t1 = sum(list), t2 = sum(prevList);
     const max = Math.max(t1, t2, 1);
@@ -3503,7 +3645,9 @@ function renderReportCharts(){
       <div class="col"><div class="barwrap"><div class="bar prev" style="height:${Math.max(t2/max*44,3)}px"></div></div><span class="mnum">${fmt(t2)}</span><span class="ml">${esc(prevCap)}</span></div>
     </div>`;
   }
-  blocks.push(`<div class="rc-block"><div class="rc-label">Spending</div>${spendHtml}</div>`);
+  const hs = habitStatsIn(r);
+  blocks.push(`<div class="rc-block"><div class="rc-label">Monthly habit</div>${hs.logged ? mdistCols(MH.map(x=>({label:x.label, n:hs[x.id], v:x.v}))) : `<div class="rc-empty">Not logged this period.</div>`}</div>`);
+  if (spendHtml) blocks.push(`<div class="rc-block"><div class="rc-label">Spending</div>${spendHtml}</div>`);
 
   const act = activeHabits();
   let habitHtml;
@@ -3577,7 +3721,9 @@ function renderReportHeadline(){
 
   const sigs=[];
   sigs.push(moodAvg!=null ? `Mood <b>${moodAvg.toFixed(1)}</b>${rpArrow(moodAvg, prevMoodAvg, true)}` : `Mood <span class="na">—</span>`);
-  sigs.push(`Spent <b>${fmt0(total)}</b>${prevList.length ? rpArrow(total, sum(prevList), false) : ""}`);
+  if (list.length) sigs.push(`Spent <b>${fmt0(total)}</b>${prevList.length ? rpArrow(total, sum(prevList), false) : ""}`);
+  const hs = habitStatsIn(r);
+  if (hs.logged) sigs.push(`Habit <b>${hs.full+hs.micro}/${r.days}</b>`);
   sigs.push(`<span class="hl">Poop</span> <b>${wentDays}/${r.days}</b>`);
   sigs.push(`<span class="hl">Gout</span> <b>${goutCount}</b>`);
 
@@ -3665,7 +3811,7 @@ $("#rp-copy").onclick = ()=>copyText($("#rp-text").textContent, $("#rp-copy"));
 $("#rp-email").onclick = ()=>emailText(`Daybook report — ${periodRange(repPeriod, repOffset).shortLabel}`, $("#rp-text").textContent);
 
 function renderReview(){
-  renderSundayReview(); renderGoalProgress();
+  renderSundayReview(); renderGoalProgress(); renderYear();
   renderBudgets(); renderHeatmap(); renderPixels(); renderPatterns(); renderRecords(); renderReport();
 }
 $("#b-edit").onclick = ()=>{ budgetEdit = !budgetEdit; renderBudgets(); };
@@ -3832,7 +3978,7 @@ function renderBackupLine(){
     el.textContent = ""; el.className = "backupline"; return;
   }
   if (!lastExport){
-    el.textContent = "Never backed up — press “Export data” to keep a copy.";
+    el.textContent = "Never backed up — tap “Back up” to save a copy to Files or iCloud.";
     el.className = "backupline warn";
     return;
   }
